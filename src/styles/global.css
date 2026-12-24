@@ -79,7 +79,6 @@
   /* Typography */
   /* One family, two voices: the width axis gives headings the narrow, heavy letters of the logo. */
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {

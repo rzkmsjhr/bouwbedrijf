@@ -10,7 +10,6 @@
 | [`SECURITY.md`](SECURITY.md) | Security: CMS gate on live sites, API hardening, Turnstile, security headers and CSP, secret scanning and CI. |
 | [`AGENCY_STANDARDS.md`](AGENCY_STANDARDS.md) | Team SOP: Git branching, staging vs. production, the section workflow, multi-page rules, and client handoff. |
 | [`START_FROM_SCRATCH.md`](START_FROM_SCRATCH.md) | Wiping the demo content and starting a new client project. |
-| [`GEMINI_PROMPTING_GUIDE.md`](GEMINI_PROMPTING_GUIDE.md) | Prompting the AI Copilot, section schemas, and sample prompts. |
 | [`things-todo-on-this-repo.md`](things-todo-on-this-repo.md) | Boilerplate setup backlog (tasks T01–T16). |
 
 ## Where to put new material

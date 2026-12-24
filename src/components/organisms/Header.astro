@@ -1,14 +1,13 @@
 ---
 /** Organism: kop van de site. Tot 1024px klapt het menu open. Op telefoon staan bellen en offerte onderin (BelBalk). */
 import { getContact, getMenu } from '../../lib/contact';
-import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Button from '../atoms/Button.astro';
 import Container from '../atoms/Container.astro';
 
 const [contact, menu] = await Promise.all([getContact(), getMenu()]);
-// CMS-link alleen voor ontwikkelaars, op omgevingen met de Copilot aan.
-const cmsHref = isAiCopilotEnabled() && cmsMode() !== 'disabled' ? cmsEntryPath() : null;
+// CMS-link alleen voor ontwikkelaars, op de dev-server.
+const cmsHref = import.meta.env.DEV && cmsMode() !== 'disabled' ? cmsEntryPath() : null;
 const items = [...menu, { href: '/#offerte', label: 'Contact' }];
 ---
 

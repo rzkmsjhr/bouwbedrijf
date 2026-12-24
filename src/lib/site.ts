@@ -3,18 +3,17 @@
  * search engines may index it, and how to build absolute URLs.
  */
 import { SITE_ENV } from 'astro:env/server';
-import { isAiCopilotEnabled } from './ai/env';
 
 export type SiteEnv = 'production' | 'staging' | 'development';
 
 /**
- * SITE_ENV when set (recommended: it is baked in at build time). Otherwise inferred:
- * dev server → development, ENABLE_AI_COPILOT=true → staging, else production.
+ * SITE_ENV when set (it is baked in at build time). Otherwise the dev server is development and
+ * every build is production, so a staging deployment must set SITE_ENV=staging.
  */
 export function getSiteEnv(): SiteEnv {
   if (SITE_ENV) return SITE_ENV;
   if (import.meta.env.DEV) return 'development';
-  return isAiCopilotEnabled() ? 'staging' : 'production';
+  return 'production';
 }
 
 /** Only production may be indexed. Staging and dev get noindex and a disallow-all robots.txt. */

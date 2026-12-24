@@ -1,20 +1,13 @@
 ---
 import Header from '../components/organisms/Header.astro';
 import Footer from '../components/organisms/Footer.astro';
-import AiAssistantBar from '../components/organisms/AiAssistantBar.astro';
 import BelBalk from '../components/organisms/BelBalk.astro';
 import Analytics from '../components/organisms/Analytics.astro';
 import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
-import { isAiCopilotEnabled } from '../lib/ai/env';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props extends Partial<SeoProps> {
-  /**
-   * Keystatic page slug. Scopes the AI Copilot and its undo history to this page.
-   * Leave it out on pages that aren't a `pages` entry (projecten, 404): the Copilot bar is hidden there.
-   */
-  pageSlug?: string;
   /** Zonder kop, voet en belbalk: voor het beheerscherm. */
   kaal?: boolean;
 }
@@ -22,13 +15,10 @@ interface Props extends Partial<SeoProps> {
 const {
   title = 'Bouwbedrijf A.W. Verberg',
   description,
-  pageSlug,
   language = 'nl',
   kaal = false,
   ...seo
 } = Astro.props;
-
-const showAi = isAiCopilotEnabled() && !!pageSlug;
 ---
 
 <!doctype html>
@@ -59,6 +49,5 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
     </main>
     {!kaal && <Footer />}
     {!kaal && <BelBalk />}
-    {showAi && <AiAssistantBar pageSlug={pageSlug} />}
   </body>
 </html>

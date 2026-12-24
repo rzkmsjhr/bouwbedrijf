@@ -69,7 +69,6 @@ Only real photos of the company's own work. Never stock photos, generated images
 | Token | Value | Use |
 |---|---|---|
 | `font-sans` | Archivo Variable → system UI | Everything (set on `<body>`) |
-| `font-mono` | System mono | The Copilot bar only |
 
 The font is self-hosted (`@fontsource-variable/archivo`), imported in `global.css` and preloaded in `src/layouts/Layout.astro`. Headings use the `kop` utility: width 80%, weight 780. To change the font, update the import, the preload and the token.
 
@@ -110,7 +109,7 @@ These are Tailwind's defaults: `sm` 640px · `md` 768px · `lg` 1024px · `xl` 1
 src/components/
 ├── atoms/        Single-purpose primitives. No data fetching, no other components except atoms.
 ├── molecules/    Small combinations of atoms with one job (a card, a section header, a CTA pair).
-├── organisms/    Site chrome built from molecules and atoms (Header, Footer, AiAssistantBar).
+├── organisms/    Site chrome built from molecules and atoms (Header, Footer, BelBalk).
 ├── sections/     Page-level CMS blocks rendered by SectionRenderer. Built from all of the above.
 └── SectionRenderer.astro   Maps Keystatic block discriminants to sections.
 ```
@@ -228,7 +227,7 @@ Atoms and molecules accept a `class` prop, merged last with `cn()`, so a conflic
 
 ## 7. Class names in production
 
-Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a random 4-character name like `k3vz`) with [`tailwindcss-obfuscator`](https://github.com/josedacosta/tailwindcss-obfuscator), run on the finished HTML and CSS by `src/integrations/obfuscate-classes.ts`. Its options (`prefix`, `randomLength`, `content`, `exclude`) are set in `astro.config.mjs`. Classes matching `exclude` (`prose*`, `not-prose`, `note-content`, `cky-*`) keep their names. Pages render first, so `cn()` always merges real class names. Dev keeps the real names, and so do staging builds with the Copilot on. What this means for your code:
+Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a random 4-character name like `k3vz`) with [`tailwindcss-obfuscator`](https://github.com/josedacosta/tailwindcss-obfuscator), run on the finished HTML and CSS by `src/integrations/obfuscate-classes.ts`. Its options (`prefix`, `randomLength`, `content`, `exclude`) are set in `astro.config.mjs`. Classes matching `exclude` (`prose*`, `not-prose`, `note-content`, `cky-*`) keep their names. Pages render first, so `cn()` always merges real class names. Dev keeps the real names, and so do staging builds. What this means for your code:
 
 - Don't target Tailwind classes from CSS files or `querySelector`. Use an `id`, a `data-*` attribute, or a semantic class that Tailwind doesn't style.
 - Classes that appear in a script (e.g. `el.classList.add('hidden')`) are detected and kept automatically.
@@ -240,7 +239,7 @@ Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a
 ## 8. Checklist for a new section
 
 1. `npm run make:section <name>` (the template already uses `Section`, `Heading`, and `Text`).
-2. Register it in `keystatic.config.ts`, `SectionRenderer.astro`, and `src/lib/ai/prompt.ts` (see `AGENTS.md`).
+2. Register it in `keystatic.config.ts` and `SectionRenderer.astro` (see `AGENTS.md`).
 3. Use only token colors and existing atom and molecule variants, or add a variant there first.
 4. Use H2 for the section title and H3 for item titles. No H1 unless it's a hero.
 5. `npm run build`, then check the page at 375px, 768px, and 1280px widths.

@@ -15,8 +15,6 @@ pnpm-debug.log*
 # backups
 *.bak
 *.bak.json
-# AI Copilot undo stack (src/content/pages/.history) - local only
-.history/
 .backup-agency-demo/
 
 

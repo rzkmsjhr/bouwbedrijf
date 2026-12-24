@@ -9,7 +9,7 @@ What the starter does for search engines and AI answer engines, and what to conf
 | Variable | Production | Staging | Purpose |
 |---|---|---|---|
 | `SITE_URL` | `https://client.com` | `https://staging.client.com` | Canonical URLs, sitemap, robots.txt, llms.txt, JSON-LD. **Required.** Without it the URLs fall back to localhost and no sitemap is built. |
-| `SITE_ENV` | `production` | `staging` | Only `production` is indexable. Set it explicitly. When empty it is inferred from `ENABLE_AI_COPILOT`. |
+| `SITE_ENV` | `production` | `staging` | Only `production` is indexable. Set it explicitly. When empty, the build counts as production, so staging must set it. |
 | `PUBLIC_GA_ID` | `G-…` | *(empty)* | Google Analytics 4. |
 | `PUBLIC_COOKIEYES_ID` | site key | *(empty or a test key)* | Consent banner. |
 | `PUBLIC_GSC_VERIFICATION` | token | *(empty)* | Search Console HTML-tag verification. |

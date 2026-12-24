@@ -15,7 +15,6 @@ const port = process.env.PORT || '4330';
 const env = {
   ...process.env,
   SITE_ENV: 'staging',
-  ENABLE_AI_COPILOT: 'false',
   SITE_URL: `http://localhost:${port}`,
   BEHEER_WACHTWOORD: process.env.BEHEER_WACHTWOORD || 'lokale-proef-tiel',
   HOST: 'localhost',

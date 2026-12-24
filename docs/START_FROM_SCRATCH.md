@@ -4,7 +4,6 @@ This repository is designed as your agency's **standardized engine**:
 - **Astro 7** (fast edge/static frontend)
 - **Keystatic CMS** (Git-backed admin without database overhead)
 - **Tailwind CSS v4** (utility styling)
-- **Google Gemini AI** (prompt-driven copilot)
 
 The current demo is styled for a digital agency. When you have a **new client with a completely different business model** (e.g., a dental clinic, real estate portal, restaurant menu, or SaaS product), use this guide to strip the demo and build a clean, custom project from scratch.
 
@@ -17,13 +16,10 @@ When starting a new client project, here is what to keep (the engine) and what t
 | File / Folder | Action | Why |
 |---|---|---|
 | `astro.config.mjs` | **KEEP** | Contains the core plumbing: Node adapter, Keystatic integration, React, Tailwind v4. |
-| `.env` & `.env.example` | **KEEP** | Gemini API key and model configuration. |
-| `src/lib/ai/` | **KEEP** | AI provider layer (Gemini and Claude) and the shared page-builder prompt. |
+| `.env` & `.env.example` | **KEEP** | Environment settings. |
 | `src/lib/keystatic.ts` | **KEEP (or tweak)** | Provides type-safe reader helpers to fetch CMS content. |
-| `src/pages/api/ai/prompt.ts` | **KEEP** | The API endpoint that processes AI prompts. |
 | `src/styles/global.css` | **KEEP** | Tailwind CSS v4 setup and base typography styles. |
 | `src/layouts/Layout.astro` | **KEEP** | Base HTML layout (`<head>`, meta tags, fonts, slot). |
-| `scripts/ai-assistant.mjs` | **KEEP** | CLI tool for prompting the AI Copilot from your terminal. |
 | **`keystatic.config.ts`** | **CUSTOMIZE** | **Replace agency blocks with your client's data structure** (e.g. `properties`, `menuItems`, `treatments`). |
 | **`src/content/pages/`** | **DELETE / WIPE** | Remove `home.json` so Keystatic creates fresh data for your client. |
 | **`src/components/sections/`** | **DELETE / REPLACE** | Remove agency components (`HeroSection`, `PricingSection`, etc.) and create components for your client. |
@@ -201,7 +197,6 @@ Please do the following:
 ## 5. Summary Checklist for a New Client Project
 
 - [ ] Clone or copy this repository to the client's repo folder.
-- [ ] Put the client's Gemini API key in `.env` (optional, for AI copilot support).
 - [ ] Define the client's collections in `keystatic.config.ts`.
 - [ ] Build their custom UI components in `src/components/`.
 - [ ] Assemble their pages in `src/pages/`.

@@ -88,8 +88,4 @@ import ${pascalName}Section from './sections/${pascalName}Section.astro';
 
 // In the \`sections\` map:
 ${camelName}: ${pascalName}Section,
-
-\x1b[1m3. Add to src/lib/ai/prompt.ts (SECTION_TYPES + SYSTEM_PAGE_BUILDER_PROMPT, shared by Gemini and Claude):\x1b[0m
---------------------------------------------------------------------------------
-- ${camelName}: { "kop": string, "tekst": string }
 `);

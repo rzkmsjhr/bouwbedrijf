@@ -40,7 +40,7 @@ Keystatic's admin is hardcoded to `/keystatic` (UI) and `/api/keystatic` (API) a
 
 **What this is and isn't:** the gate hides the CMS from scanners and shrinks the attack surface. **Authentication** is still Keystatic's GitHub (or Keystatic Cloud) login: only people with write access to the repo can save. If the path leaks, rotate `CMS_PATH` and redeploy. Old cookies stop working because the cookie is an HMAC of the path.
 
-On Copilot-enabled deployments (staging), the header, footer, and 404 CMS links point to the entry path automatically.
+The CMS link in the header shows on the dev server only. On staging and production, editors use the entry path directly.
 
 ---
 
@@ -52,15 +52,13 @@ Every JSON API route is built with `defineJsonEndpoint()` (`src/lib/security/end
 |---|---|
 | Feature flag (`enabled`) | 404, so the endpoint looks like it doesn't exist |
 | Same origin: `Origin` must equal the request origin or `SITE_URL` (or `Sec-Fetch-Site: same-origin`) | 403 |
-| Per-IP rate limit (prompt 10/min, undo 30/min) | 429 + `Retry-After` |
+| Per-IP rate limit (`rateLimit`, set per endpoint) | 429 + `Retry-After` |
 | `Content-Type: application/json`, body ≤ 16 KB (streamed, cap enforced) | 415 / 413 |
 | zod schema, strict (unknown keys rejected). Page slugs must match `^[a-z0-9-]+$` | 400 |
 | Turnstile token (`turnstileToken`) when `turnstile: true` | 403 |
 | Unexpected errors | 500 with a generic message. Details go only to server logs. |
 
 Any other HTTP method returns 405 with `Allow: POST`.
-
-**Fixed in this phase:** the AI endpoints used the request's `page` value directly in a file path, so `{"page":"../../package"}` could overwrite files outside `src/content/pages`. Slugs are now validated in the endpoint and again in `src/lib/history.ts`.
 
 **Adding a new endpoint** (e.g. a contact form):
 

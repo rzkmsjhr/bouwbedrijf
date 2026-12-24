@@ -24,7 +24,7 @@ if (!page) {
 const sections = (page.sections as any[]) || [];
 ---
 
-<Layout {...pageSeoProps(page)} pageSlug={targetSlug}>
+<Layout {...pageSeoProps(page)}>
   {sections.map((section, idx) => (
     <SectionRenderer section={section} index={idx} />
   ))}

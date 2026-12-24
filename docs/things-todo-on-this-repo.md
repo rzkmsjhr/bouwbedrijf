@@ -151,6 +151,8 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 ## Phase 5 — AI & build
 
 ### [x] T14 · Add Claude as an AI agent (alongside Gemini)
+> The AI Copilot (browser bar, API routes, `ai:*` scripts, both providers) was removed from this project on 2026-12-24. The notes on it in this backlog are history.
+
 - **Depends on:** D4
 - **Steps:**
   1. Put `src/lib/gemini.ts` behind a provider interface (`src/lib/ai/`) with `gemini` and `claude` implementations, using `@anthropic-ai/sdk`.

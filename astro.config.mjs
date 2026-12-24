@@ -16,10 +16,8 @@ try {
 } catch {
   // no .env file
 }
-const copilotEnabled = ['true', '1'].includes(process.env.ENABLE_AI_COPILOT ?? '');
-// Staging renders content per request, with or without the Copilot, so a project added
-// in /beheer shows at once.
-const contentOnDemand = copilotEnabled || process.env.SITE_ENV === 'staging';
+// Staging renders content per request, so a project added in /beheer shows at once.
+const contentOnDemand = process.env.SITE_ENV === 'staging';
 
 // Public origin of the deployment, e.g. https://client.com. Used for canonical
 // URLs, the sitemap, robots.txt, llms.txt and JSON-LD.
@@ -29,7 +27,7 @@ if (!siteUrl) {
 }
 
 // Same rule as src/lib/site.ts getSiteEnv(), evaluated at build time.
-const isProductionBuild = process.env.SITE_ENV ? process.env.SITE_ENV === 'production' : !copilotEnabled;
+const isProductionBuild = (process.env.SITE_ENV || 'production') === 'production';
 
 /**
  * Registers the secret CMS entry path (CMS_PATH, e.g. /studio-8f3k2q) as an exact
@@ -62,8 +60,8 @@ const CONTENT_ROUTES = new Set([
 ]);
 
 /**
- * Static by default. On staging (SITE_ENV=staging or ENABLE_AI_COPILOT=true), render the
- * content pages on demand instead, so /beheer, Copilot and Keystatic edits show without a rebuild.
+ * Static by default. On staging (SITE_ENV=staging), render the content pages on demand
+ * instead, so /beheer and Keystatic edits show without a rebuild.
  * @returns {import('astro').AstroIntegration}
  */
 const contentRenderMode = () => ({
