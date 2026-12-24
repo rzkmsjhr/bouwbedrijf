@@ -20,13 +20,13 @@
     "reset:blank": "node scripts/reset-to-blank.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
-    "@astrojs/node": "^11.1.9",
-    "@astrojs/react": "^7.1.1",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/node": "^11.2.1",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/archivo": "^5.3.1",
     "@keystatic/astro": "^6.0.0",
-    "@keystatic/core": "^0.6.9",
+    "@keystatic/core": "^0.6.10",
     "@markdoc/markdoc": "^0.4.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
