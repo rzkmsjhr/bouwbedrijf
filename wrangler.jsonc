@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Build, preview and deploy through `npm run cloudflare:*` (docs/CLOUDFLARE.md).
+  "name": "bouwbedrijf-verberg",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Projects, reviews and photos saved in /beheer. Wrangler creates it on the first deploy.
+  "kv_namespaces": [{ "binding": "INHOUD" }],
+  // Resizes photos that are uploaded in /beheer.
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true }
+}

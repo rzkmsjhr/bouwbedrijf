@@ -81,3 +81,5 @@ The dev server never uses GitHub, also not with the settings in `.env`. It only 
 ## Staging
 
 Staging renders content per request, so a change shows at once. With the GitHub settings it is also committed. Without them `/beheer` only writes to `src/content` on that server. On a host that starts with a clean disk on every deploy, those projects disappear at the next deploy.
+
+On Cloudflare Workers there is no disk. There the changes are kept in Cloudflare KV and survive a deploy: see [`CLOUDFLARE.md`](CLOUDFLARE.md).

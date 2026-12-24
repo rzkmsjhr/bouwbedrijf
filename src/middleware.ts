@@ -7,10 +7,17 @@ import { defineMiddleware, sequence } from 'astro:middleware';
 import { beheerAan, isIngelogd } from './lib/beheer/toegang';
 import { CMS_GATE_COOKIE, cmsMode, isCmsRoute, isValidGateCookie } from './lib/security/cms';
 import { inlineScriptHashes, securityHeaders, thirdPartyFromEnv, type ResponseKind } from './lib/security/headers';
+import { schijf } from './lib/schijf';
 import { getSiteEnv } from './lib/site';
 
 const notFound = () =>
   new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+/** De opslag leest hier de laatste stand, zodat een pagina die niet halverwege ziet veranderen (src/lib/schijf). */
+const inhoud = defineMiddleware(async (ctx, next) => {
+  if (!ctx.isPrerendered) await schijf.klaar();
+  return next();
+});
 
 /**
  * T11: block Keystatic unless it is open, or the visitor came through CMS_PATH (gate cookie).
@@ -61,4 +68,4 @@ const headers = defineMiddleware(async (ctx, next) => {
   return result;
 });
 
-export const onRequest = sequence(cmsGate, headers);
+export const onRequest = sequence(inhoud, cmsGate, headers);

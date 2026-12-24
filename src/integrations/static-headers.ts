@@ -3,8 +3,8 @@
  * prerendered HTML page into _headers.json. @astrojs/node serves them when
  * `staticHeaders: true` is set on the adapter.
  *
- * On other hosts, convert _headers.json to the host's format (Netlify/Cloudflare
- * `_headers`, `vercel.json` headers) or put the same headers on the reverse proxy.
+ * With `cloudflare: true` it writes Cloudflare's own `_headers` file instead. On other hosts, convert
+ * _headers.json to the host's format (`vercel.json` headers) or put the headers on the reverse proxy.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,7 @@ function toPathname(file: string): string {
   return '/' + file.slice(0, -'.html'.length);
 }
 
-export default function staticSecurityHeaders(opts: { production: boolean; https: boolean }): AstroIntegration {
+export default function staticSecurityHeaders(opts: { production: boolean; https: boolean; cloudflare?: boolean }): AstroIntegration {
   let outDir: URL;
   return {
     name: 'agency:static-security-headers',
@@ -60,6 +60,18 @@ export default function staticSecurityHeaders(opts: { production: boolean; https
           https: opts.https,
           thirdParty: thirdPartyFromEnv(process.env),
         });
+        if (opts.cloudflare) {
+          // Covers static files only. Responses from the Worker get theirs from src/middleware.ts.
+          const regels = Object.entries(values).map(([key, value]) => `  ${key}: ${value}`);
+          // The adapter may have written its own rules already (caching for /_astro).
+          fs.appendFileSync(
+            path.join(clientDir, '_headers'),
+            ['', '/*', ...regels, '', '/fotos/*', '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800', ''].join('\n'),
+          );
+          logger.info('Wrote security headers to _headers for Cloudflare.');
+          return;
+        }
+
         const headers = Object.entries(values).map(([key, value]) => ({ key, value }));
 
         const entries: HeaderEntry[] = files

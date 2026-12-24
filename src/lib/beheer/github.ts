@@ -8,8 +8,9 @@
  */
 import { BEHEER_GITHUB_BRANCH, BEHEER_GITHUB_REPO, BEHEER_GITHUB_TOKEN } from 'astro:env/server';
 import { HttpError } from '../security/http';
+import { schijf } from '../schijf';
 import { getSiteEnv } from '../site';
-import { blobSha, isBeheerd, lokaleInhoud, REVIEWS, schrijfInhoud, type Wijzigingen } from './inhoud';
+import { blobSha, isBeheerd, REVIEWS, type Wijzigingen } from './inhoud';
 
 interface Hoofd {
   commit: string;
@@ -104,7 +105,7 @@ async function leesHoofd(): Promise<Hoofd> {
 /** Maakt de schijf gelijk aan GitHub. Meestal is er niets veranderd en kost dit één verzoek. */
 export async function ververs(): Promise<void> {
   const { bestanden } = await leesHoofd();
-  const lokaal = await lokaleInhoud();
+  const lokaal = await schijf.inhoud();
   const nodig = [...bestanden].filter(([pad, sha]) => lokaal.get(pad) !== sha);
   const weg = [...lokaal.keys()].filter((pad) => !bestanden.has(pad));
   if (!nodig.length && !weg.length) return;
@@ -116,7 +117,7 @@ export async function ververs(): Promise<void> {
   });
   // Eerst foto's, dan de projecten die ernaar verwijzen, dan opruimen.
   const volgorde = [...opgehaald].sort(([a], [b]) => Number(a.endsWith('.json')) - Number(b.endsWith('.json')));
-  await schrijfInhoud(new Map<string, Buffer | null>([...volgorde, ...weg.map((pad) => [pad, null] as const)]));
+  await schijf.schrijf(new Map<string, Buffer | null>([...volgorde, ...weg.map((pad) => [pad, null] as const)]));
 }
 
 /** Zet de wijzigingen in één commit op de branch. Pas als dit lukt, mag de schijf mee veranderen. */

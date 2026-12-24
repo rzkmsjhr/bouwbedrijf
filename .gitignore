@@ -1,5 +1,7 @@
 # build output
 dist/
+dist-cloudflare/
+.wrangler/
 # generated types
 .astro/
 
@@ -22,6 +24,8 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+# passwords and tokens for Cloudflare (docs/CLOUDFLARE.md)
+.dev.vars*
 
 # package managers: npm is the default (package-lock.json is committed).
 # pnpm is allowed locally, but its lockfile is not committed.

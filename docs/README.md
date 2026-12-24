@@ -7,6 +7,7 @@
 | [`../DESIGN.md`](../DESIGN.md) | Design standard: tokens, type scale, atomic components, heading and accessibility rules. |
 | [`SEO.md`](SEO.md) | SEO and GEO: env vars, sitemap, robots, JSON-LD, llms.txt, redirects, GA4, CookieYes, Search Console, launch checklist. |
 | [`BEHEER.md`](BEHEER.md) | Projects and reviews: how the owner manages them at `/beheer`, how photos are stored, and how changes are saved to GitHub. |
+| [`CLOUDFLARE.md`](CLOUDFLARE.md) | Preview on Cloudflare Workers: deploying, the password, and how it differs from Node. |
 | [`SECURITY.md`](SECURITY.md) | Security: CMS gate on live sites, API hardening, Turnstile, security headers and CSP, secret scanning and CI. |
 | [`AGENCY_STANDARDS.md`](AGENCY_STANDARDS.md) | Team SOP: Git branching, staging vs. production, the section workflow, multi-page rules, and client handoff. |
 | [`START_FROM_SCRATCH.md`](START_FROM_SCRATCH.md) | Wiping the demo content and starting a new client project. |

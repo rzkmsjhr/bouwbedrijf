@@ -3,10 +3,13 @@ import fs from 'node:fs';
 import { defineConfig, envField } from 'astro/config';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
+import cloudflare from '@astrojs/cloudflare';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import { inhoudStand } from './src/lib/beheer/inhoud.ts';
+import { vingerafdruk } from './src/lib/beheer/inhoud';
+import { schijf } from './src/lib/schijf/node';
+import cloudflareInhoud from './src/integrations/cloudflare';
 import staticSecurityHeaders from './src/integrations/static-headers.ts';
 import obfuscateClasses from './src/integrations/obfuscate-classes.ts';
 
@@ -18,6 +21,10 @@ try {
 }
 // Staging renders content per request, so a project added in /beheer shows at once.
 const contentOnDemand = process.env.SITE_ENV === 'staging';
+// Set by scripts/cloudflare.mjs. The dev server and every other build run on Node (docs/CLOUDFLARE.md).
+const opCloudflare = process.env.DEPLOY_TARGET === 'cloudflare';
+// Local storage writes to a disk, which a Worker doesn't have, so the CMS only goes along with GitHub or Cloud.
+const metKeystatic = !opCloudflare || ['github', 'cloud'].includes(process.env.KEYSTATIC_STORAGE_KIND ?? '');
 
 // Public origin of the deployment, e.g. https://client.com. Used for canonical
 // URLs, the sitemap, robots.txt, llms.txt and JSON-LD.
@@ -68,7 +75,9 @@ const contentRenderMode = () => ({
   name: 'agency:content-render-mode',
   hooks: {
     'astro:route:setup': ({ route }) => {
-      if (contentOnDemand && CONTENT_ROUTES.has(route.component)) {
+      // On Cloudflare the photos are resized by the build step in src/integrations/cloudflare.ts.
+      const fotos = opCloudflare && route.component === 'src/pages/fotos/[...pad].ts';
+      if (fotos || (contentOnDemand && CONTENT_ROUTES.has(route.component))) {
         route.prerender = false;
       }
     },
@@ -85,7 +94,7 @@ const beheerFingerprint = () => ({
   name: 'agency:beheer-fingerprint',
   hooks: {
     'astro:config:setup': async ({ command, updateConfig }) => {
-      const stand = command === 'build' && !contentOnDemand ? await inhoudStand() : '';
+      const stand = command === 'build' && !contentOnDemand ? vingerafdruk(await schijf.inhoud()) : '';
       updateConfig({ vite: { define: { __BEHEER_STAND__: JSON.stringify(stand) } } });
     },
   },
@@ -140,15 +149,19 @@ export default defineConfig({
   // Prerender everything by default. Routes that need a server
   // (/api/*, /keystatic) opt out with `export const prerender = false`.
   output: 'static',
-  adapter: node({
-    mode: 'standalone',
-    // Serve the security headers from dist/_headers.json for prerendered pages.
-    staticHeaders: true,
-  }),
+  adapter: opCloudflare
+    ? cloudflare({ imageService: 'passthrough' })
+    : node({
+        mode: 'standalone',
+        // Serve the security headers from dist/_headers.json for prerendered pages.
+        staticHeaders: true,
+      }),
+  // Next to dist/, so a Cloudflare build doesn't replace the one `npm run preview` serves.
+  ...(opCloudflare && { outDir: './dist-cloudflare', session: /** @type {const} */ (false) }),
   redirects: loadRedirects(),
   integrations: [
-    react(),
-    keystatic(),
+    ...(metKeystatic ? [react(), keystatic()] : []),
+    ...(opCloudflare ? [cloudflareInhoud()] : []),
     contentRenderMode(),
     beheerFingerprint(),
     cmsGateRoute(),
@@ -165,7 +178,7 @@ export default defineConfig({
         exclude: [/^prose/, /^not-prose/, /^note-content/, /^cky-/],
       },
     }),
-    staticSecurityHeaders({ production: isProductionBuild, https: !!siteUrl?.startsWith('https:') }),
+    staticSecurityHeaders({ production: isProductionBuild, https: !!siteUrl?.startsWith('https:'), cloudflare: opCloudflare }),
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname.replace(/\/$/, '') || '/';

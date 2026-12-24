@@ -112,12 +112,12 @@ The **CMS** gets a minimal CSP (`frame-ancestors 'none'; base-uri 'self'; object
 
 | Response | Mechanism |
 |---|---|
-| Prerendered pages (production content) | At build time, `src/integrations/static-headers.ts` hashes the inline scripts and writes `dist/_headers.json`. `@astrojs/node` serves it (`staticHeaders: true`). |
+| Prerendered pages (production content) | At build time, `src/integrations/static-headers.ts` hashes the inline scripts and writes `dist/_headers.json`. `@astrojs/node` serves it (`staticHeaders: true`). A Cloudflare build writes them to `dist-cloudflare/client/_headers`. |
 | Rendered on request (API, CMS, staging pages, dev) | `src/middleware.ts`. HTML pages are hashed per response. There's no CSP in dev because Vite injects HMR scripts. |
 
 **Adding a third-party script** (chat widget, map, pixel): add its hosts in `src/lib/security/headers.ts` behind an env flag, as GA and CookieYes are. Inline snippets are hashed automatically. Check the browser console for CSP violations after deploying.
 
-**Other hosts:** on Netlify, Vercel, or Cloudflare, or behind Nginx, convert `dist/_headers.json` to that platform's header config, or set the same headers on the proxy.
+**Other hosts:** on Netlify or Vercel, or behind Nginx, convert `dist/_headers.json` to that platform's header config, or set the same headers on the proxy.
 
 **Verify:** run [securityheaders.com](https://securityheaders.com) on the deployed URL (target: A). Then open DevTools → Console on home, an inner page, and with the cookie banner open: there should be no CSP violations.
 

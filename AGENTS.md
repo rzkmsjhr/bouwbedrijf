@@ -15,6 +15,8 @@ npm run check                  # Type check (astro check); CI runs it with the b
 npm run hooks:install          # Turn on the gitleaks pre-commit secret scan (once per clone)
 npm run preview                # Preview production build locally
 npm run preview:staging        # Build and serve locally in staging mode, with /beheer
+npm run cloudflare:preview     # Same, in the Cloudflare Workers runtime (docs/CLOUDFLARE.md)
+npm run cloudflare:deploy      # Put that preview online; asks first. Never run it on your own
 npm run make:section <name>    # Scaffold a new modular section component + print schema integrations
 npm run reset:blank            # Wipe agency demo content & reset to blank canvas
 ```
@@ -46,6 +48,7 @@ npm run reset:blank            # Wipe agency demo content & reset to blank canva
    - `astro.config.mjs` uses `output: 'static'` with the `@astrojs/node` adapter.
    - Content pages (`index.astro`, `[...slug].astro`, `projecten/[slug].astro`) and resized photos are prerendered at build time from `src/content/pages/*.json`. Content changes on production go live on the next build.
    - Only routes that must run per request opt out with `export const prerender = false` (`/api/*`, Keystatic's injected `/keystatic` and `/api/keystatic`). Do not add `prerender = false` to content pages.
+   - `DEPLOY_TARGET=cloudflare` (set only by `scripts/cloudflare.mjs`) swaps in the Cloudflare adapter. A Worker has no disk and no `sharp`: code that runs per request must read and write content through `src/lib/schijf`, never `node:fs` or `sharp` directly. Change `node.ts` and `cloudflare.ts` together. KV there is the preview's disk, not a database for new features.
    - When `SITE_ENV="staging"` at build time, they are switched to on-demand rendering automatically so `/beheer` and Keystatic edits show without a rebuild.
 
 6. **Projects, photos and `/beheer`** (full guide in `docs/BEHEER.md`):

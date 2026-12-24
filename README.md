@@ -40,6 +40,8 @@ The default package manager is **npm** (`package-lock.json` is the committed loc
 | `npm run hooks:install` | Turns on the gitleaks pre-commit secret scan | Once per clone; needs gitleaks installed (`docs/SECURITY.md`) |
 | `npm run preview` | Previews the compiled production build locally | Tests the production build before deployment |
 | `npm run preview:staging` | Builds and serves the site in staging mode, with `/beheer` | `npm run preview:staging -- --skip-build` |
+| `npm run cloudflare:preview` | Same, in the Cloudflare Workers runtime | Runs on `http://localhost:4340` |
+| `npm run cloudflare:deploy` | Puts the preview online on Cloudflare Workers | Asks before it deploys; see [`docs/CLOUDFLARE.md`](docs/CLOUDFLARE.md) |
 | `npm run make:section <name>` | **Scaffolds a new modular section** | Generates component + prints the Keystatic and renderer snippets |
 | `npm run reset:blank` | **Wipes demo & resets to blank canvas** | Prepares clean boilerplate for a new client project |
 

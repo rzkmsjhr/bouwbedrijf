@@ -12,11 +12,15 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "preview": "astro preview",
     "preview:staging": "node scripts/preview-staging.mjs",
+    "cloudflare:build": "node scripts/cloudflare.mjs build",
+    "cloudflare:preview": "node scripts/cloudflare.mjs preview",
+    "cloudflare:deploy": "node scripts/cloudflare.mjs deploy",
     "astro": "astro",
     "make:section": "node scripts/make-section.mjs",
     "reset:blank": "node scripts/reset-to-blank.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.11",
     "@astrojs/node": "^11.1.9",
     "@astrojs/react": "^7.1.1",
     "@astrojs/sitemap": "^3.7.6",
@@ -41,6 +45,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "schema-dts": "^2.1.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   }
 }

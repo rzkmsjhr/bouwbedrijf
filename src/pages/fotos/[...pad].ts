@@ -3,15 +3,10 @@
  * Statisch op productie. Op staging per verzoek, zodat een net toegevoegde foto meteen zichtbaar is.
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { alleFotos, BREEDTES, DEEL_BREEDTE, fotoAntwoord } from '../../lib/fotos';
+import { fotoAntwoord, versies } from '../../lib/fotos';
+import { schijf } from '../../lib/schijf';
 
-export const getStaticPaths: GetStaticPaths = () =>
-  alleFotos().flatMap((bestand) => {
-    const pad = bestand.replace(/\.[a-z]+$/i, '');
-    return [
-      ...BREEDTES.map((b) => ({ params: { pad: `${b}/${pad}.webp` } })),
-      { params: { pad: `${DEEL_BREEDTE}/${pad}.jpg` } },
-    ];
-  });
+export const getStaticPaths: GetStaticPaths = async () =>
+  (await schijf.alleFotos()).flatMap(versies).map(({ url }) => ({ params: { pad: url } }));
 
 export const GET: APIRoute = ({ params }) => fotoAntwoord(params.pad);

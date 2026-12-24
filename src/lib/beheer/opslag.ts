@@ -1,43 +1,29 @@
 /**
  * Projecten en reviews wegschrijven als dezelfde JSON-bestanden die Keystatic leest: op GitHub als
- * dat is ingesteld (github.ts), anders alleen op de schijf van deze server.
+ * dat is ingesteld (github.ts), anders alleen in de opslag van deze omgeving (src/lib/schijf).
  *
- * Foto's komen eerst in een tijdelijke map (bewaarTijdelijkeFoto). Pas bij het opslaan van het project
+ * Foto's wachten eerst in een tijdelijke opslag (bewaarTijdelijkeFoto). Pas bij het opslaan van het project
  * verhuizen ze naar src/content/fotos, zodat een afgebroken formulier geen losse foto's achterlaat.
  */
 import { randomUUID } from 'node:crypto';
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import sharp from 'sharp';
 import { HttpError } from '../security/http';
+import { schijf } from '../schijf';
 import type { Moment, Soort } from '../cms/projecten-schema';
 import { githubAan, legVast, ververs } from './github';
-import { inhoudStand, isBeheerd, opSchijf, PROJECT_FOTOS, PROJECT_MAP, REVIEWS, schrijfInhoud, type Wijzigingen } from './inhoud';
+import { PROJECT_FOTOS, PROJECT_MAP, REVIEWS, vingerafdruk, type Wijzigingen } from './inhoud';
 
 /** Vingerafdruk van de inhoud bij de build (astro.config.mjs). Leeg waar elke wijziging meteen zichtbaar is. */
 declare const __BEHEER_STAND__: string;
 
-const TIJDELIJK = path.join(os.tmpdir(), 'verberg-beheer');
-const EEN_DAG = 24 * 60 * 60 * 1000;
 /** Deze adressen onder /beheer/ zijn al bezet door een eigen pagina. */
 const BEZET = new Set(['nieuw', 'reviews', 'fotos']);
 
-const bestaat = (p: string) => fs.access(p).then(() => true, () => false);
 const alsJson = (data: unknown) => Buffer.from(JSON.stringify(data, null, 2) + '\n');
-
-/** Eén tegelijk: opslaan en ophalen mogen elkaar niet kruisen. */
-let rij: Promise<unknown> = Promise.resolve();
-function inRij<T>(werk: () => Promise<T>): Promise<T> {
-  const beurt = rij.then(werk, werk);
-  rij = beurt.catch(() => {});
-  return beurt;
-}
 
 /** Haalt de laatste stand op. `false` als de opslag nu niet bereikbaar is. */
 export async function haalLaatsteStand(): Promise<boolean> {
   if (!githubAan()) return true;
-  return inRij(ververs).then(
+  return schijf.inRij(ververs).then(
     () => true,
     (err) => {
       if (!(err instanceof HttpError)) console.error('[beheer]', err);
@@ -47,16 +33,16 @@ export async function haalLaatsteStand(): Promise<boolean> {
 }
 
 /** Staat alles wat is opgeslagen ook op de site? */
-export const staatLive = async () => __BEHEER_STAND__ === '' || __BEHEER_STAND__ === (await inhoudStand());
+export const staatLive = async () => __BEHEER_STAND__ === '' || __BEHEER_STAND__ === vingerafdruk(await schijf.inhoud());
 
 /** Rekent op de laatste stand uit wat er verandert, legt dat vast en werkt dan pas de schijf bij. */
 function wijzig<T>(werk: () => Promise<{ wijzigingen: Wijzigingen; bericht: string; uitkomst: T }>): Promise<T> {
-  return inRij(async () => {
+  return schijf.inRij(async () => {
     const github = githubAan();
     if (github) await ververs();
     const { wijzigingen, bericht, uitkomst } = await werk();
     if (github) await legVast(wijzigingen, `Beheer: ${bericht}`.replace(/\s+/g, ' '));
-    await schrijfInhoud(wijzigingen);
+    await schijf.schrijf(wijzigingen);
     return uitkomst;
   });
 }
@@ -65,22 +51,12 @@ function wijzig<T>(werk: () => Promise<{ wijzigingen: Wijzigingen; bericht: stri
 export async function bewaarTijdelijkeFoto(data: Buffer): Promise<string> {
   let jpg: Buffer;
   try {
-    jpg = await sharp(data, { limitInputPixels: 60_000_000 })
-      .rotate()
-      .resize(2000, 2000, { fit: 'inside', withoutEnlargement: true })
-      .jpeg({ quality: 86, mozjpeg: true })
-      .toBuffer();
+    jpg = await schijf.maakJpg(data);
   } catch {
     throw new HttpError(422, 'Deze foto kan niet worden gelezen. Kies een JPG of PNG.');
   }
-  await fs.mkdir(TIJDELIJK, { recursive: true });
-  for (const naam of await fs.readdir(TIJDELIJK)) {
-    const oud = path.join(TIJDELIJK, naam);
-    const stat = await fs.stat(oud).catch(() => null);
-    if (stat && Date.now() - stat.mtimeMs > EEN_DAG) await fs.rm(oud, { force: true });
-  }
   const id = randomUUID();
-  await fs.writeFile(path.join(TIJDELIJK, `${id}.jpg`), jpg);
+  await schijf.tijdelijk.bewaar(id, jpg);
   return id;
 }
 
@@ -112,22 +88,23 @@ function maakSlug(titel: string): string {
 
 async function vrijeSlug(titel: string): Promise<string> {
   const basis = maakSlug(titel);
+  const paden = [...(await schijf.inhoud()).keys()];
   for (let n = 1; ; n++) {
     const slug = n === 1 ? basis : `${basis}-${n}`;
     if (BEZET.has(slug)) continue;
-    if (!(await bestaat(opSchijf(`${PROJECT_MAP}/${slug}.json`))) && !(await bestaat(opSchijf(`${PROJECT_FOTOS}/${slug}`)))) return slug;
+    if (!paden.some((p) => p === `${PROJECT_MAP}/${slug}.json` || p.startsWith(`${PROJECT_FOTOS}/${slug}/`))) return slug;
   }
 }
 
 async function leesProject(slug: string): Promise<ProjectBestand> {
-  const inhoud = await fs.readFile(opSchijf(`${PROJECT_MAP}/${slug}.json`), 'utf8').catch(() => null);
+  const inhoud = await schijf.leesTekst(`${PROJECT_MAP}/${slug}.json`);
   if (inhoud === null) throw new HttpError(404, 'Dit project bestaat niet meer.');
   return JSON.parse(inhoud) as ProjectBestand;
 }
 
 /** `slug` is al gecontroleerd met slugSchema, dus veilig als bestandsnaam. */
 export async function bewaarProject(invoer: ProjectInvoer): Promise<string> {
-  const tijdelijk = invoer.fotos.flatMap((f) => (f.id ? [path.join(TIJDELIJK, `${f.id}.jpg`)] : []));
+  const tijdelijk = invoer.fotos.flatMap((f) => (f.id ? [f.id] : []));
 
   const slug = await wijzig(async () => {
     const slug = invoer.slug ?? (await vrijeSlug(invoer.titel));
@@ -142,7 +119,7 @@ export async function bewaarProject(invoer: ProjectInvoer): Promise<string> {
         fotos.push({ bestand: pad, moment });
         continue;
       }
-      const data = await fs.readFile(path.join(TIJDELIJK, `${id}.jpg`)).catch(() => null);
+      const data = await schijf.tijdelijk.lees(id!);
       if (!data) throw new HttpError(422, 'Een foto is niet meer beschikbaar. Haal hem weg en kies hem opnieuw.');
       wijzigingen.set(`${PROJECT_FOTOS}/${slug}/foto-${id}.jpg`, data);
       fotos.push({ bestand: `/fotos/projecten/${slug}/foto-${id}.jpg`, moment });
@@ -159,16 +136,15 @@ export async function bewaarProject(invoer: ProjectInvoer): Promise<string> {
   });
 
   // Pas opruimen als alles vastligt: na een mislukte poging kan de eigenaar gewoon nog eens opslaan.
-  for (const bron of tijdelijk) await fs.rm(bron, { force: true });
+  for (const id of tijdelijk) await schijf.tijdelijk.wis(id);
   return slug;
 }
 
 export async function verwijderProject(slug: string): Promise<void> {
   await wijzig(async () => {
     const { titel } = await leesProject(slug);
-    const map = `${PROJECT_FOTOS}/${slug}`;
-    const fotos = await fs.readdir(opSchijf(map)).catch(() => []);
-    const paden = [`${PROJECT_MAP}/${slug}.json`, ...fotos.map((f) => `${map}/${f}`)].filter(isBeheerd);
+    const fotos = [...(await schijf.inhoud()).keys()].filter((p) => p.startsWith(`${PROJECT_FOTOS}/${slug}/`));
+    const paden = [`${PROJECT_MAP}/${slug}.json`, ...fotos];
     return { wijzigingen: new Map(paden.map((p) => [p, null])), bericht: `project verwijderd: ${titel}`, uitkomst: undefined };
   });
 }
@@ -181,7 +157,7 @@ export interface ReviewsInvoer {
 
 export async function bewaarReviews(invoer: ReviewsInvoer): Promise<void> {
   await wijzig(async () => {
-    const oud = JSON.parse(await fs.readFile(opSchijf(REVIEWS), 'utf8').catch(() => '{}'));
+    const oud = JSON.parse((await schijf.leesTekst(REVIEWS)) ?? '{}');
     // De Google-link blijft staan.
     return { wijzigingen: new Map([[REVIEWS, alsJson({ ...oud, ...invoer })]]), bericht: 'reviews bijgewerkt', uitkomst: undefined };
   });
