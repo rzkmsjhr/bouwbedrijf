@@ -10,15 +10,33 @@ The dev server, `/keystatic` and `npm run build` keep running on Node. Only the 
 | `npm run cloudflare:deploy` | Builds, shows the Cloudflare account, asks for a yes, then puts the site online. |
 | `npm run cloudflare:build` | Only builds, into `dist-cloudflare/`. |
 
-## Putting it online
+## Putting it online from your computer
 
 1. Check the account: `npx wrangler whoami`. For another one: `npx wrangler logout`, then `npx wrangler login`.
-2. Run `npm run cloudflare:deploy`. Wrangler creates the KV storage and prints the address, which looks like `https://bouwbedrijf-verberg.<account>.workers.dev`.
+2. Run `npm run cloudflare:deploy`. Wrangler creates the KV storage and prints the address, which looks like `https://bouwbedrijf.<account>.workers.dev`.
 3. Put that address in `.env` as `SITE_URL`, without a slash at the end, and deploy once more. Until then the canonical link and the picture in WhatsApp previews point to `localhost`.
 
 The name of the Worker, and with it the address, is `name` in `wrangler.jsonc`.
 
+## Putting it online from the Git repo
+
+In the Cloudflare dashboard the Worker can be connected to the repo, so every push deploys. The defaults don't fit this project. Set these under **Settings** of the Worker:
+
+| Where | Setting | Value |
+|---|---|---|
+| Build | Build command | `npm run cloudflare:build` |
+| Build | Deploy command | `npx wrangler deploy` |
+| Build, build variables | `SITE_URL` | The address of the preview, without a slash at the end |
+| Variables and Secrets | `BEHEER_WACHTWOORD`, type **Secret** | A password of 10 characters or more |
+
+- With `npm run build` as the build command, the deploy stops with "Missing entry-point to Worker script". That command makes the Node version.
+- Without the password, or with a shorter one, `/beheer` gives a 404. Choose the type Secret: a deploy removes plain text variables that are not in `wrangler.jsonc`.
+- The name of the Worker in the dashboard has to be the same as `name` in `wrangler.jsonc`.
+
 ## Password
+
+This is about deploying from your computer. For deploys from the repo, the password is set in the dashboard, see above.
+
 
 The password for `/beheer` is in `.dev.vars`. Git ignores that file. The first `cloudflare:preview` or `cloudflare:deploy` creates it with a random password. To change it, edit the file (10 characters or more) and deploy again. That logs out every device.
 

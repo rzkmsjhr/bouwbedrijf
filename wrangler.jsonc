@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Build, preview and deploy through `npm run cloudflare:*` (docs/CLOUDFLARE.md).
-  "name": "bouwbedrijf-verberg",
+  "name": "bouwbedrijf",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   // Projects, reviews and photos saved in /beheer. Wrangler creates it on the first deploy.
