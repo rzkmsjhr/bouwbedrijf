@@ -1,0 +1,39 @@
+---
+/**
+ * Organism: vaste balk onderin op telefoon, zodat bellen en een offerte aanvragen overal één tik weg zijn.
+ * De balk verdwijnt zolang het offerte-onderdeel in beeld is: daar staan dezelfde knoppen al.
+ */
+import { getContact } from '../../lib/contact';
+import Button from '../atoms/Button.astro';
+
+const contact = await getContact();
+---
+
+<div data-belbalk class="belbalk fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-neutral-200 bg-white px-3 pt-2.5 md:hidden">
+  <Button href={contact.telLink} variant="secondary" size="sm" class="flex-1">Bellen</Button>
+  {contact.whatsappLink && (
+    <Button href={contact.whatsappLink} variant="secondary" size="sm" class="flex-1">WhatsApp</Button>
+  )}
+  <Button href="/#offerte" size="sm" class="flex-[1.6]">Offerte aanvragen</Button>
+</div>
+
+<style>
+  .belbalk {
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    transition: translate 0.2s ease-out, visibility 0.2s;
+  }
+  .belbalk[data-weg] {
+    translate: 0 100%;
+    visibility: hidden;
+  }
+</style>
+
+<script>
+  const balk = document.querySelector<HTMLElement>('[data-belbalk]');
+  const doel = document.getElementById('offerte');
+  if (balk && doel) {
+    new IntersectionObserver(([e]) => balk.toggleAttribute('data-weg', !!e?.isIntersecting), {
+      rootMargin: '0px 0px -35% 0px',
+    }).observe(doel);
+  }
+</script>

@@ -1,0 +1,149 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/atoms/Button.astro';
+import Container from '../../components/atoms/Container.astro';
+import Heading from '../../components/atoms/Heading.astro';
+import Text from '../../components/atoms/Text.astro';
+import Veld from '../../components/molecules/Veld.astro';
+import BeheerKop from '../../components/organisms/BeheerKop.astro';
+import BeheerStand from '../../components/organisms/BeheerStand.astro';
+import { haalLaatsteStand } from '../../lib/beheer/opslag';
+import { beheerModus, isIngelogd } from '../../lib/beheer/toegang';
+import { getReviews } from '../../lib/keystatic';
+
+export const prerender = false;
+
+if (beheerModus() === 'uit') return new Response(null, { status: 404 });
+if (!isIngelogd(Astro.cookies)) return Astro.redirect('/beheer');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const bereikbaar = await haalLaatsteStand();
+const reviews = await getReviews();
+---
+
+<Layout title="Reviews | Beheer" noindex kaal>
+  <BeheerKop actief="reviews" />
+  <Container width="prose" class="py-8 sm:py-12">
+    <BeheerStand bereikbaar={bereikbaar} melding={Astro.url.searchParams.has('opgeslagen') ? 'De reviews zijn opgeslagen.' : undefined} />
+    <Heading as="h1" size="lg">Reviews</Heading>
+    <Text class="mt-3">
+      Neem de tekst letterlijk over van Google. De eerste review staat groot op de site.
+      {reviews?.link && <a href={reviews.link} target="_blank" rel="noopener" class="font-semibold text-neutral-900 underline underline-offset-4">Open uw Google-pagina</a>}
+    </Text>
+
+    <form data-reviews data-items={JSON.stringify(reviews?.items ?? [])} novalidate class="mt-8 space-y-8">
+      <div class="grid grid-cols-2 gap-5">
+        <Veld label="Cijfer op Google" naam="cijfer" fout="Bijvoorbeeld 5,0 of 4,8.">
+          <input id="cijfer" name="cijfer" type="text" inputmode="decimal" required pattern="[1-5]([,.][0-9])?" value={reviews?.cijfer} aria-describedby="cijfer-fout" class="invoer" />
+        </Veld>
+        <Veld label="Aantal reviews" naam="aantal" fout="Vul een getal in.">
+          <input id="aantal" name="aantal" type="text" inputmode="numeric" required pattern="[0-9]+" value={reviews?.aantal} aria-describedby="aantal-fout" class="invoer" />
+        </Veld>
+      </div>
+      <ul data-lijst class="space-y-6"></ul>
+      <Button variant="secondary" block data-nieuw>Review toevoegen</Button>
+      <div class="sticky bottom-0 -mx-4 border-t border-neutral-200 bg-white px-4 py-3 sm:mx-0 sm:px-0">
+        <p data-melding role="status" class="pb-2 text-base font-medium empty:hidden data-mis:text-danger-700"></p>
+        <Button type="submit" block data-opslaan>Reviews opslaan</Button>
+      </div>
+    </form>
+
+    <template id="review-regel">
+      <li class="border border-neutral-300 p-4">
+        <label class="block text-lg font-semibold text-neutral-900">Naam, zoals op Google<input data-naam type="text" maxlength="80" required class="invoer mt-1.5 font-normal" /></label>
+        <label class="mt-4 block text-lg font-semibold text-neutral-900">Tekst<textarea data-tekst rows="5" maxlength="4000" required class="invoer mt-1.5 font-normal"></textarea></label>
+        <div class="mt-1 flex flex-wrap gap-x-5">
+          <button type="button" data-voorop class="min-h-11 text-base font-semibold text-neutral-900 underline underline-offset-4">Voorop zetten</button>
+          <button type="button" data-haalweg class="min-h-11 text-base font-semibold text-neutral-900 underline underline-offset-4">Weghalen</button>
+        </div>
+      </li>
+    </template>
+  </Container>
+</Layout>
+
+<script>
+  import { verstuur } from '../../lib/beheer/client';
+
+  const form = document.querySelector<HTMLFormElement>('[data-reviews]');
+  if (form) {
+    const lijst = form.querySelector<HTMLElement>('[data-lijst]')!;
+    const sjabloon = document.getElementById('review-regel') as HTMLTemplateElement;
+    const melding = form.querySelector<HTMLElement>('[data-melding]')!;
+    const opslaan = form.querySelector<HTMLButtonElement>('[data-opslaan]')!;
+    let gewijzigd = false;
+
+    const meld = (tekst: string, fout = false) => {
+      melding.textContent = tekst;
+      melding.toggleAttribute('data-mis', fout);
+    };
+    const werkBij = () => [...lijst.children].forEach((li, i) => (li.querySelector<HTMLElement>('[data-voorop]')!.hidden = i === 0));
+    const veranderd = () => {
+      gewijzigd = true;
+      meld('');
+      werkBij();
+    };
+    const voegToe = (r: { naam: string; tekst: string }) => {
+      const li = (sjabloon.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+      const naam = li.querySelector<HTMLInputElement>('[data-naam]')!;
+      naam.value = r.naam;
+      li.querySelector<HTMLTextAreaElement>('[data-tekst]')!.value = r.tekst;
+      li.querySelector('[data-voorop]')!.addEventListener('click', () => {
+        lijst.prepend(li);
+        veranderd();
+        naam.focus();
+      });
+      li.querySelector('[data-haalweg]')!.addEventListener('click', () => {
+        li.remove();
+        veranderd();
+        form.querySelector<HTMLElement>('[data-nieuw]')!.focus();
+      });
+      lijst.append(li);
+      return naam;
+    };
+
+    for (const r of JSON.parse(form.dataset.items!)) voegToe(r);
+    werkBij();
+    form.querySelector('[data-nieuw]')!.addEventListener('click', () => {
+      const naam = voegToe({ naam: '', tekst: '' });
+      veranderd();
+      naam.focus();
+    });
+    form.addEventListener('input', veranderd);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const velden = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+      const fouten = velden.filter((v) => {
+        const goed = v.validity.valid && v.value.trim() !== '';
+        v.setAttribute('aria-invalid', String(!goed));
+        const regel = v.id && document.getElementById(`${v.id}-fout`);
+        if (regel) regel.hidden = goed;
+        return !goed;
+      });
+      if (fouten[0]) {
+        meld('Vul de rood omrande velden in.', true);
+        return fouten[0].focus();
+      }
+      opslaan.disabled = true;
+      meld('Bezig met opslaan…');
+      try {
+        await verstuur('reviews-opslaan', {
+          cijfer: form.querySelector<HTMLInputElement>('#cijfer')!.value.trim().replace('.', ','),
+          aantal: Number(form.querySelector<HTMLInputElement>('#aantal')!.value),
+          items: [...lijst.children].map((li) => ({
+            naam: li.querySelector<HTMLInputElement>('[data-naam]')!.value.trim(),
+            tekst: li.querySelector<HTMLTextAreaElement>('[data-tekst]')!.value.trim(),
+          })),
+        });
+        gewijzigd = false;
+        location.href = '/beheer/reviews?opgeslagen';
+        return;
+      } catch (err) {
+        meld((err as Error).message, true);
+      }
+      opslaan.disabled = false;
+    });
+    addEventListener('beforeunload', (e) => {
+      if (gewijzigd) e.preventDefault();
+    });
+  }
+</script>

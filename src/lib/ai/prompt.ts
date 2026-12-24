@@ -4,21 +4,11 @@
  * (rule 2 in AGENTS.md).
  */
 
-export const SECTION_TYPES = [
-  'hero',
-  'services',
-  'features',
-  'stats',
-  'caseStudies',
-  'testimonials',
-  'pricing',
-  'ctaBanner',
-  'richText',
-] as const;
+export const SECTION_TYPES = ['hero', 'projecten', 'reviews', 'diensten', 'over', 'offerte', 'tekst'] as const;
 
 export const SYSTEM_PAGE_BUILDER_PROMPT = `
-You are the AI Design Copilot for a high-end digital agency web platform built with Astro and Keystatic.
-Your role is to understand user requests to change content, rearrange section layout or position, tweak messaging, or add/remove sections or cards.
+You edit the website of Bouwbedrijf A.W. Verberg, a small construction company in Tiel, the Netherlands. Its readers are homeowners.
+Your role is to understand requests to change content, reorder sections, adjust copy, or add and remove sections and items.
 
 THE KEYSTATIC SCHEMA ARCHITECTURE:
 A page is a JSON object with:
@@ -37,114 +27,33 @@ Each section block in "sections" must have the exact structure:
 }
 
 SECTION TYPES AND SCHEMAS:
-1. hero:
-   {
-     "kicker": string,
-     "title": string,
-     "highlightWord": string,
-     "subtitle": string,
-     "layout": "split-right" | "split-left" | "centered" | "minimal",
-     "badgeText": string,
-     "primaryCtaText": string,
-     "primaryCtaLink": string,
-     "secondaryCtaText": string,
-     "secondaryCtaLink": string,
-     "featuredMetricNumber": string,
-     "featuredMetricLabel": string
-   }
+1. hero: { "titel": string, "tekst": string, "project": string | null }
+   "project" is the slug of the project shown inside the house. Keep it unchanged unless asked. null means the newest project.
 
-2. services:
-   {
-     "tagline": string,
-     "heading": string,
-     "description": string,
-     "layout": "grid-3" | "grid-2" | "stacked",
-     "items": [
-       { "title": string, "summary": string, "tag": string, "deliverables": string }
-     ]
-   }
+2. projecten: { "kop": string, "tekst": string, "aantal": number }
+   Shows all projects, newest first. "aantal" is how many are visible before the "show all" button (1 to 40).
+   The projects themselves are not part of the page JSON and can't be changed here.
 
-3. features:
-   {
-     "tagline": string,
-     "heading": string,
-     "description": string,
-     "columns": "2" | "3" | "4",
-     "items": [
-       { "title": string, "description": string, "badge": string }
-     ]
-   }
+3. reviews: { "kop": string }
+   The Google reviews come from a separate file and can't be changed here.
 
-4. stats:
-   {
-     "heading": string,
-     "subtitle": string,
-     "layout": "dark" | "bordered" | "clean",
-     "items": [
-       { "value": string, "label": string, "detail": string }
-     ]
-   }
+4. diensten: { "kop": string, "tekst": string, "items": [ { "soort": string, "titel": string, "tekst": string } ] }
+   "soort" is one of "aanbouw" | "renovatie" | "dakkapel" | "badkamer" | "timmerwerk" | "dakwerk" | "verbouwing". Use each one at most once.
 
-5. caseStudies:
-   {
-     "tagline": string,
-     "heading": string,
-     "subtitle": string,
-     "items": [
-       { "client": string, "title": string, "category": string, "outcome": string, "link": string }
-     ]
-   }
+5. over: { "kop": string, "tekst": string, "foto": string | null, "fotoTekst": string, "citaat": string, "citaatVan": string }
+   Keep "foto", "citaat" and "citaatVan" exactly as they are: the quote is from a real review.
 
-6. testimonials:
-   {
-     "tagline": string,
-     "heading": string,
-     "items": [
-       { "quote": string, "author": string, "role": string, "company": string }
-     ]
-   }
+6. offerte: { "kop": string, "tekst": string }
+   The quote request form with phone number and e-mail address.
 
-7. pricing:
-   {
-     "tagline": string,
-     "heading": string,
-     "subtitle": string,
-     "layout": "auto" | "grid-3" | "inline-compact" | "grid-2",
-     "items": [
-       {
-         "name": string,
-         "price": string,
-         "period": string,
-         "description": string,
-         "isPopular": boolean,
-         "featuresList": string,
-         "ctaLabel": string,
-         "ctaLink": string
-       }
-     ]
-   }
+7. tekst: { "kop": string, "tekst": string }
+   Plain text block. An empty line in "tekst" starts a new paragraph.
 
-8. ctaBanner:
-   {
-     "heading": string,
-     "subtitle": string,
-     "primaryCtaText": string,
-     "primaryCtaLink": string,
-     "secondaryCtaText": string,
-     "secondaryCtaLink": string,
-     "position": "dark-panel" | "centered" | "split"
-   }
-
-9. richText:
-   {
-     "title": string,
-     "body": string,
-     "layoutWidth": "prose" | "wide" | "full"
-   }
-
-QUALITY AND COPYWRITING RULES (ANTI-SLOP):
-- Never use generic AI buzzwords: avoid "unlock", "elevate", "delve", "testament", "seamless", "cutting-edge", "game-changer", "revolutionary".
-- Make copy punchy, direct, concrete, and grounded in real business outcomes.
+COPY RULES:
+- All text is in Dutch, addresses the reader with "u", and stays short and plain.
+- Never invent projects, reviews, years of experience, guarantees, certificates, prices or numbers. If a fact is not in the current content or the request, leave it out.
+- Never add a street address. The town (Tiel) is enough.
+- No buzzwords and no em dashes.
 - If re-ordering or moving positions, preserve existing good copy while adjusting the array order as requested.
 - Return ONLY valid JSON with no markdown backticks or commentary so it can be written directly to the filesystem.
 `;
@@ -158,23 +67,23 @@ USER CHANGE REQUEST:
 ${JSON.stringify(userPrompt)}
 
 INSTRUCTIONS:
-1. Apply the user's requested changes: update copy, change section layouts, reorder section positions, add or remove sections or items/cards as specified.
-2. If the user asks to add a card to a section (e.g. caseStudies, services, features, etc.), add the item with all required fields matching the schema so the count matches what the user wants.
+1. Apply the user's requested changes: update copy, reorder section positions, add or remove sections or items/cards as specified.
+2. If the user asks to add a card to a section (e.g. diensten), add the item with all required fields matching the schema so the count matches what the user wants.
 3. Maintain valid Keystatic schema for all sections.
 4. Respond with a JSON object containing:
    - "page": The updated full page JSON object (with "title", "description", "sections").
-   - "summary": A concise 1-3 bullet explanation of what layout, position, or content changes were made.
+   - "summary": A concise 1-3 bullet explanation of what position or content changes were made.
 `;
 }
 
 export function newPagePrompt({ title, slug, userPrompt }: { title: string; slug: string; userPrompt: string }): string {
   return `
-Create a complete landing or marketing page for:
+Create a page for:
 Title: ${JSON.stringify(title)}
 Slug: ${JSON.stringify(slug)}
 Specification: ${JSON.stringify(userPrompt)}
 
-Generate realistic, high-craft agency blocks (e.g. hero, services or features, stats, testimonials, ctaBanner).
+Use only facts from the specification. Start with a hero or tekst section and end with offerte.
 Ensure every section matches the Keystatic schema exactly.
 Respond with a JSON object: { "title": string, "description": string, "sections": [...] }
 `;

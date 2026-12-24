@@ -6,6 +6,7 @@ import keystatic from '@keystatic/astro';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { inhoudStand } from './src/lib/beheer/inhoud.ts';
 import staticSecurityHeaders from './src/integrations/static-headers.ts';
 import obfuscateClasses from './src/integrations/obfuscate-classes.ts';
 
@@ -16,6 +17,9 @@ try {
   // no .env file
 }
 const copilotEnabled = ['true', '1'].includes(process.env.ENABLE_AI_COPILOT ?? '');
+// Staging renders content per request, with or without the Copilot, so a project added
+// in /beheer shows at once.
+const contentOnDemand = copilotEnabled || process.env.SITE_ENV === 'staging';
 
 // Public origin of the deployment, e.g. https://client.com. Used for canonical
 // URLs, the sitemap, robots.txt, llms.txt and JSON-LD.
@@ -49,27 +53,42 @@ const cmsGateRoute = () => ({
   },
 });
 
-// Content pages built from src/content/pages/*.json and src/content/posts/*.mdoc.
+// Pages built from src/content (pages, projects) and the resized photos they use.
 const CONTENT_ROUTES = new Set([
   'src/pages/index.astro',
   'src/pages/[...slug].astro',
-  'src/pages/blog/index.astro',
-  'src/pages/blog/[slug].astro',
-  'src/pages/blog/category/[category].astro',
+  'src/pages/projecten/[slug].astro',
+  'src/pages/fotos/[...pad].ts',
 ]);
 
 /**
- * Static by default. When ENABLE_AI_COPILOT is on (staging), render the content
- * pages on demand instead, so Copilot and Keystatic edits show without a rebuild.
+ * Static by default. On staging (SITE_ENV=staging or ENABLE_AI_COPILOT=true), render the
+ * content pages on demand instead, so /beheer, Copilot and Keystatic edits show without a rebuild.
  * @returns {import('astro').AstroIntegration}
  */
 const contentRenderMode = () => ({
   name: 'agency:content-render-mode',
   hooks: {
     'astro:route:setup': ({ route }) => {
-      if (copilotEnabled && CONTENT_ROUTES.has(route.component)) {
+      if (contentOnDemand && CONTENT_ROUTES.has(route.component)) {
         route.prerender = false;
       }
+    },
+  },
+});
+
+/**
+ * Bakes a fingerprint of the projects and reviews into a static build, so /beheer can tell the
+ * owner whether a saved change is on the site yet (staatLive() in src/lib/beheer/opslag.ts).
+ * Empty where content renders on request: changes are live at once there.
+ * @returns {import('astro').AstroIntegration}
+ */
+const beheerFingerprint = () => ({
+  name: 'agency:beheer-fingerprint',
+  hooks: {
+    'astro:config:setup': async ({ command, updateConfig }) => {
+      const stand = command === 'build' && !contentOnDemand ? await inhoudStand() : '';
+      updateConfig({ vite: { define: { __BEHEER_STAND__: JSON.stringify(stand) } } });
     },
   },
 });
@@ -113,15 +132,6 @@ function loadNoindexPaths() {
       paths.add(slug === 'home' ? '/' : `/${slug}`);
     }
   }
-  // Blog posts: frontmatter `noindex: true` (drafts are never built on production).
-  const postsDir = new URL('./src/content/posts/', import.meta.url);
-  if (fs.existsSync(postsDir)) {
-    for (const file of fs.readdirSync(postsDir)) {
-      if (!file.endsWith('.mdoc')) continue;
-      const frontmatter = fs.readFileSync(new URL(file, postsDir), 'utf8').split(/^---$/m)[1] ?? '';
-      if (/^noindex:\s*true\s*$/m.test(frontmatter)) paths.add(`/blog/${file.replace(/\.mdoc$/, '')}`);
-    }
-  }
   return paths;
 }
 const noindexPaths = loadNoindexPaths();
@@ -142,11 +152,12 @@ export default defineConfig({
     react(),
     keystatic(),
     contentRenderMode(),
+    beheerFingerprint(),
     cmsGateRoute(),
     // T15: short class names in production builds. Runs before the headers step;
     // it never changes scripts, so CSP hashes are unaffected. OBFUSCATE_CLASSES=false turns it off.
     obfuscateClasses({
-      enabled: !copilotEnabled && process.env.OBFUSCATE_CLASSES !== 'false',
+      enabled: !contentOnDemand && process.env.OBFUSCATE_CLASSES !== 'false',
       // tailwindcss-obfuscator options (applied after rendering, see the integration).
       obfuscator: {
         prefix: '',
@@ -160,7 +171,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname.replace(/\/$/, '') || '/';
-        return !/^\/(keystatic|api)(\/|$)|^\/404$/.test(path) && !noindexPaths.has(path);
+        return !/^\/(keystatic|api|beheer|fotos)(\/|$)|^\/404$/.test(path) && !noindexPaths.has(path);
       },
     }),
   ],
@@ -181,6 +192,12 @@ export default defineConfig({
       // Security (see docs/SECURITY.md)
       CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+      // Wachtwoord van de eigenaar voor /beheer (docs/BEHEER.md)
+      BEHEER_WACHTWOORD: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // /beheer slaat op in deze repo en branch (docs/BEHEER.md)
+      BEHEER_GITHUB_REPO: envField.string({ context: 'server', access: 'secret', optional: true }),
+      BEHEER_GITHUB_BRANCH: envField.string({ context: 'server', access: 'secret', optional: true }),
+      BEHEER_GITHUB_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },

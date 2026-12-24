@@ -1,0 +1,25 @@
+{
+  "titel": "Keuken met nieuwe fronten",
+  "soort": "renovatie",
+  "plaats": "",
+  "datum": "2025-04-05",
+  "omschrijving": "Een nieuw werkblad, zwarte zeshoekige wandtegels en nieuwe fronten met houtlook.",
+  "fotos": [
+    {
+      "bestand": "/fotos/projecten/keuken-met-nieuwe-fronten/foto-1.jpg",
+      "moment": "na"
+    },
+    {
+      "bestand": "/fotos/projecten/keuken-met-nieuwe-fronten/foto-2.jpg",
+      "moment": "voor"
+    },
+    {
+      "bestand": "/fotos/projecten/keuken-met-nieuwe-fronten/foto-3.jpg",
+      "moment": "tijdens"
+    },
+    {
+      "bestand": "/fotos/projecten/keuken-met-nieuwe-fronten/foto-4.jpg",
+      "moment": "tijdens"
+    }
+  ]
+}

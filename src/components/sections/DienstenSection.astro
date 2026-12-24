@@ -1,0 +1,146 @@
+---
+/**
+ * Diensten: een doorsnede van een huis in de lijn van het logo. De gekozen dienst licht op in het
+ * huis. Het openen gaat met <details>, het oplichten met CSS :has(); er is geen script voor nodig,
+ * behalve om te zorgen dat er altijd één dienst open staat (de tekening heeft er een nodig).
+ */
+import Heading from '../atoms/Heading.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+import { SOORTEN, type Soort } from '../../lib/cms/projecten-schema';
+import { getZichtbareProjecten } from '../../lib/projecten';
+
+interface Props {
+  kop: string;
+  tekst?: string;
+  items: readonly { soort: Soort; titel: string; tekst: string }[];
+}
+const { kop, tekst, items } = Astro.props;
+const projecten = await getZichtbareProjecten();
+const diensten = items.map((d) => {
+  const n = projecten.filter((p) => p.soort === d.soort).length;
+  const s = SOORTEN.find((x) => x.value === d.soort)!;
+  return { ...d, link: n === 0 ? null : n === 1 ? 'Bekijk een voorbeeld' : `Bekijk ${n} voorbeelden`, naam: s.meervoud };
+});
+---
+
+<Section id="diensten" class="diensten">
+  <div class="grid gap-x-16 lg:grid-cols-12">
+    <div class="lg:col-span-5 lg:col-start-8 lg:row-start-1">
+      <Heading id="diensten-kop">{kop}</Heading>
+      {tekst && <Text class="mt-3">{tekst}</Text>}
+    </div>
+
+    <div class="tekening lg:col-span-7 lg:row-span-2 lg:row-start-1">
+      <svg viewBox="0 0 640 432" aria-hidden="true" class="mx-auto block h-auto w-full" fill="none" stroke-miterlimit="10">
+        <!-- grond -->
+        <path d="M0 420H640" />
+        <!-- huis: muren, verdiepingsvloer, zoldervloer -->
+        <path data-deel="renovatie verbouwing" d="M190 420V198M450 198V420M190 312H450" />
+        <path data-deel="verbouwing" d="M190 208H450" />
+        <!-- dak met schoorsteen, zoals in het logo -->
+        <path data-deel="dakwerk verbouwing" d="M152 206L320 66L356 96M440 166L488 206" />
+        <path data-deel="dakwerk verbouwing" d="M232 139V84H266V111" />
+        <!-- dakkapel: het dak is daar open, zoals in het echt -->
+        <path data-deel="dakkapel verbouwing" d="M352 96H446M440 96V166M386 112H426V146H386ZM406 112V146" />
+        <!-- badkamer op de verdieping: bad, douche, tegels -->
+        <path data-deel="badkamer verbouwing" d="M206 272H290V288Q290 300 278 300H218Q206 300 206 288ZM222 300V312M274 300V312M332 312V226H378M362 226V238M350 238H374M352 250V262M362 250V270M372 250V262" />
+        <!-- begane grond: keuken -->
+        <path data-deel="renovatie verbouwing" d="M206 420V372H296V420M206 384H296M251 384V420M206 330H270V352H206M284 372V360Q284 352 276 352" />
+        <!-- voordeur met kozijn: timmerwerk -->
+        <path data-deel="timmerwerk verbouwing" d="M362 420V338H414V420M370 420V346H406V420M396 384H400" />
+        <!-- poort en schutting rechts: timmerwerk -->
+        <path data-deel="timmerwerk" d="M500 420V346H596V420M500 360H596M500 406H596M524 346V420M548 346V420M572 346V420" />
+        <!-- aanbouw links -->
+        <path data-deel="aanbouw verbouwing" d="M190 322H44V420M34 322H44M34 322V312H190M64 420V344H170V420M117 344V420M108 380V392M126 380V392" />
+      </svg>
+    </div>
+
+    <div class="lijst mt-6 lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:mt-8" aria-labelledby="diensten-kop" role="group">
+      {diensten.map((d, i) => (
+        <details name="dienst" data-dienst={d.soort} open={i === 0} class="border-t border-neutral-300 last:border-b">
+          <summary aria-disabled={i === 0 ? 'true' : undefined} class="kop flex min-h-14 items-center py-2 text-[1.625rem] leading-tight text-neutral-600">
+            {d.titel}
+          </summary>
+          <div class="pb-5">
+            <Text class="max-w-md">{d.tekst}</Text>
+            {d.link && (
+              <a href="#projecten" data-kies-soort={d.soort} class="mt-1 inline-flex min-h-11 items-center text-lg font-semibold text-neutral-900 underline decoration-brand-400 decoration-2 underline-offset-4 hover:decoration-neutral-900">
+                {d.link}<span class="sr-only"> van {d.naam}</span>
+              </a>
+            )}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</Section>
+
+<style is:global>
+  .tekening {
+    position: sticky;
+    top: 4.5rem;
+    z-index: 1;
+    align-self: start;
+    background: var(--color-white);
+    padding-block: 1rem 0.5rem;
+  }
+  .tekening svg {
+    max-height: 32svh;
+  }
+  .tekening path {
+    stroke: var(--color-neutral-400);
+    stroke-width: 2.5;
+    transition: stroke 0.3s ease-out, stroke-width 0.3s ease-out;
+  }
+  @media (min-width: 1024px) {
+    .tekening {
+      top: 8rem;
+      padding: 0;
+    }
+    .tekening svg {
+      max-height: none;
+    }
+  }
+  .diensten:has([data-dienst='aanbouw'][open]) [data-deel~='aanbouw'],
+  .diensten:has([data-dienst='dakkapel'][open]) [data-deel~='dakkapel'],
+  .diensten:has([data-dienst='badkamer'][open]) [data-deel~='badkamer'],
+  .diensten:has([data-dienst='dakwerk'][open]) [data-deel~='dakwerk'],
+  .diensten:has([data-dienst='timmerwerk'][open]) [data-deel~='timmerwerk'],
+  .diensten:has([data-dienst='renovatie'][open]) [data-deel~='renovatie'],
+  .diensten:has([data-dienst='verbouwing'][open]) [data-deel~='verbouwing'] {
+    stroke: var(--color-brand-400);
+    stroke-width: 7;
+  }
+  .lijst summary {
+    list-style: none;
+    transition: color 0.2s;
+  }
+  .lijst summary::-webkit-details-marker {
+    display: none;
+  }
+  .lijst summary:hover,
+  .lijst [open] > summary {
+    color: var(--color-neutral-900);
+  }
+  .lijst [open] > summary {
+    cursor: default;
+  }
+</style>
+
+<script>
+  const lijst = document.querySelector('.lijst');
+  lijst?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('details[open] > summary')) e.preventDefault();
+  });
+  lijst?.addEventListener(
+    'toggle',
+    (e) => {
+      const d = e.target as HTMLDetailsElement;
+      const s = d.querySelector('summary');
+      if (d.open) s?.setAttribute('aria-disabled', 'true');
+      else s?.removeAttribute('aria-disabled');
+    },
+    { capture: true }
+  );
+</script>

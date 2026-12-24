@@ -1,0 +1,22 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Container from '../../components/atoms/Container.astro';
+import Heading from '../../components/atoms/Heading.astro';
+import BeheerKop from '../../components/organisms/BeheerKop.astro';
+import ProjectFormulier from '../../components/organisms/ProjectFormulier.astro';
+import { beheerModus, isIngelogd } from '../../lib/beheer/toegang';
+
+export const prerender = false;
+
+if (beheerModus() === 'uit') return new Response(null, { status: 404 });
+if (!isIngelogd(Astro.cookies)) return Astro.redirect('/beheer');
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<Layout title="Nieuw project | Beheer" noindex kaal>
+  <BeheerKop actief="projecten" />
+  <Container width="prose" class="py-8 sm:py-12">
+    <Heading as="h1" size="lg">Nieuw project</Heading>
+    <ProjectFormulier />
+  </Container>
+</Layout>

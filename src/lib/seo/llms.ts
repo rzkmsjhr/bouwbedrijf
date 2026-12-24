@@ -4,15 +4,15 @@
  * the site (GEO). Pages marked noindex are left out.
  */
 import { getAllPages, getSiteSettings } from '../keystatic';
-import { getAllPosts, postMarkdown } from '../blog';
+import { getZichtbareProjecten } from '../projecten';
 import { absoluteUrl } from '../site';
 
 type Value = Record<string, unknown>;
 
-const HEADING_KEYS = ['heading', 'title'];
-const TEXT_KEYS = ['subtitle', 'description', 'body'];
-const ITEM_TITLE_KEYS = ['title', 'name', 'client', 'label', 'question'];
-const ITEM_SKIP_KEYS = new Set(['link', 'ctaLink', 'href', 'isPopular', 'ctaLabel']);
+const HEADING_KEYS = ['kop', 'titel'];
+const TEXT_KEYS = ['tekst'];
+const ITEM_TITLE_KEYS = ['titel', 'naam'];
+const ITEM_SKIP_KEYS = new Set(['soort']);
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
@@ -26,9 +26,6 @@ function itemToBullet(item: Value): string | undefined {
     .filter(([k, v]) => k !== titleKey && !ITEM_SKIP_KEYS.has(k) && str(v))
     .map(([, v]) => oneLine(str(v)));
   if (!title && rest.length === 0) return undefined;
-  if ('quote' in item && str(item.quote)) {
-    return `- "${oneLine(str(item.quote))}" (${[item.author, item.role, item.company].map(str).filter(Boolean).join(', ')})`;
-  }
   return `- ${title ? `**${oneLine(title)}**` : ''}${title && rest.length ? ': ' : ''}${rest.join(' · ')}`;
 }
 
@@ -51,11 +48,6 @@ export function sectionToMarkdown(section: { discriminant: string; value: Value 
   return lines.join('\n').trim();
 }
 
-/** Published posts that search engines may index (drafts never reach production builds). */
-async function indexablePosts() {
-  return (await getAllPosts()).filter((p) => !p.draft && !p.noindex);
-}
-
 async function indexablePages() {
   const pages = await getAllPages();
   return pages
@@ -75,25 +67,23 @@ export async function buildLlmsTxt(site: URL | undefined): Promise<string> {
   const lines = [`# ${name}`, ''];
   if (summary) lines.push(`> ${oneLine(summary)}`, '');
   const contact = [
-    settings?.contactEmail && `Email: ${settings.contactEmail}`,
-    settings?.contactPhone && `Phone: ${settings.contactPhone}`,
-    settings?.location && `Location: ${settings.location}`,
+    settings?.contactEmail && `E-mail: ${settings.contactEmail}`,
+    settings?.contactPhone && `Telefoon: ${settings.contactPhone}`,
+    settings?.location && `Plaats: ${settings.location}`,
   ].filter(Boolean);
   if (contact.length) lines.push(contact.join(' · '), '');
 
-  lines.push('## Pages', '');
+  lines.push('## Pagina\'s', '');
   for (const { slug, entry } of pages) {
     const desc = entry.description ? `: ${oneLine(entry.description)}` : '';
     lines.push(`- [${oneLine(entry.title)}](${absoluteUrl(pagePath(slug), site)})${desc}`);
   }
-  const posts = await indexablePosts();
-  if (posts.length) {
-    lines.push('', '## Blog', '');
-    for (const post of posts) {
-      lines.push(`- [${oneLine(post.title)}](${absoluteUrl(post.url, site)}): ${oneLine(post.excerpt)}`);
-    }
+  const projecten = await getZichtbareProjecten();
+  if (projecten.length) {
+    lines.push('', '## Projecten', '');
+    for (const p of projecten) lines.push(`- [${oneLine(p.titel)}](${absoluteUrl(p.url, site)}): ${oneLine(p.omschrijving || p.soortLabel)}`);
   }
-  lines.push('', '## Optional', '', `- [Full page content](${absoluteUrl('/llms-full.txt', site)}): every page and post as markdown`);
+  lines.push('', '## Optioneel', '', `- [Volledige inhoud](${absoluteUrl('/llms-full.txt', site)}): alle pagina's en projecten als tekst`);
   return lines.join('\n') + '\n';
 }
 
@@ -102,7 +92,7 @@ export async function buildLlmsFullTxt(site: URL | undefined): Promise<string> {
   const pages = await indexablePages();
   const name = settings?.agencyName || 'Website';
 
-  const out = [`# ${name}: full content`, ''];
+  const out = [`# ${name}: volledige inhoud`, ''];
   if (settings?.siteDescription) out.push(`> ${oneLine(settings.siteDescription)}`, '');
   for (const { slug, entry } of pages) {
     out.push('---', '', `# ${oneLine(entry.title)}`, '', `URL: ${absoluteUrl(pagePath(slug), site)}`, '');
@@ -112,10 +102,9 @@ export async function buildLlmsFullTxt(site: URL | undefined): Promise<string> {
       if (md) out.push(md, '');
     }
   }
-  for (const post of await indexablePosts()) {
-    out.push('---', '', `# ${oneLine(post.title)}`, '', `URL: ${absoluteUrl(post.url, site)}`);
-    out.push(`Published: ${post.publishedAt}${post.author.name ? ` · ${post.author.name}` : ''} · ${post.categoryLabel}`, '');
-    out.push(post.excerpt, '', await postMarkdown(post), '');
+  for (const p of await getZichtbareProjecten()) {
+    out.push('---', '', `# ${oneLine(p.titel)}`, '', `URL: ${absoluteUrl(p.url, site)}`, `Soort werk: ${p.soortLabel}${p.plaats ? ` · ${p.plaats}` : ''}`, '');
+    if (p.omschrijving) out.push(p.omschrijving, '');
   }
   return out.join('\n').trim() + '\n';
 }

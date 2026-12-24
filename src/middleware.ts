@@ -4,6 +4,7 @@
  * from _headers.json (see src/integrations/static-headers.ts).
  */
 import { defineMiddleware, sequence } from 'astro:middleware';
+import { beheerAan, isIngelogd } from './lib/beheer/toegang';
 import { CMS_GATE_COOKIE, cmsMode, isCmsRoute, isValidGateCookie } from './lib/security/cms';
 import { inlineScriptHashes, securityHeaders, thirdPartyFromEnv, type ResponseKind } from './lib/security/headers';
 import { getSiteEnv } from './lib/site';
@@ -20,6 +21,8 @@ const cmsGate = defineMiddleware(async (ctx, next) => {
     const mode = cmsMode();
     if (mode === 'disabled') return notFound();
     if (mode === 'gated' && !isValidGateCookie(ctx.cookies.get(CMS_GATE_COOKIE)?.value)) return notFound();
+    // Staging with local storage has no login of its own, so it uses the /beheer login (docs/BEHEER.md).
+    if (mode === 'open' && !isIngelogd(ctx.cookies) && beheerAan()) return notFound();
   }
   return next();
 });

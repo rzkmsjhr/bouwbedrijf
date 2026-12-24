@@ -1,192 +1,95 @@
 {
-  "title": "Standard Agency — Digital Systems & Product Engineering",
-  "description": "Production-grade web architecture, design systems, and modular Keystatic CMS solutions engineered for ambitious teams.",
+  "title": "Bouwbedrijf A.W. Verberg | Verbouwen in Tiel en omgeving",
+  "description": "Aanbouw, dakkapel, badkamer of complete verbouwing in Tiel en omgeving. Bekijk recent werk en vraag een offerte aan bij Bouwbedrijf A.W. Verberg.",
+  "seo": {
+    "schemaType": "WebPage",
+    "ogImage": "",
+    "noindex": false,
+    "faqs": []
+  },
   "sections": [
     {
       "discriminant": "hero",
       "value": {
-        "kicker": "Digital Product Studio",
-        "title": "Crafting resilient digital platforms for ambitious teams",
-        "highlightWord": "with precision & speed.",
-        "subtitle": "We engineer high-performance web architecture, custom design systems, and Git-backed Keystatic CMS workflows with zero bloated dependencies.",
-        "layout": "split-right",
-        "badgeText": "Agency Standard v1.0",
-        "primaryCtaText": "Start a Project",
-        "primaryCtaLink": "#contact",
-        "secondaryCtaText": "View Client Work",
-        "secondaryCtaLink": "#work",
-        "featuredMetricNumber": "99.8%",
-        "featuredMetricLabel": "On-time delivery and Core Web Vitals score"
+        "titel": "Verbouwen in Tiel en omgeving, van ruwbouw tot afbouw",
+        "tekst": "Voor een aanbouw, dakkapel, badkamer of complete verbouwing. Klein bouwbedrijf, grote en kleine klussen.",
+        "project": "aanbouw-achterzijde"
       }
     },
     {
-      "discriminant": "stats",
+      "discriminant": "projecten",
       "value": {
-        "heading": "Engineered for speed, built for reliability",
-        "subtitle": "Every framework decision is measured against real performance benchmarks.",
-        "layout": "dark",
+        "kop": "Recent werk",
+        "tekst": "Foto's van eigen klussen, zoals ze zijn opgeleverd of nog in aanbouw. Het nieuwste staat vooraan.",
+        "aantal": 8
+      }
+    },
+    {
+      "discriminant": "reviews",
+      "value": {
+        "kop": "Wat klanten op Google schrijven"
+      }
+    },
+    {
+      "discriminant": "diensten",
+      "value": {
+        "kop": "Waar gaat u verbouwen?",
+        "tekst": "Kies een onderdeel en zie waar het in huis zit.",
         "items": [
           {
-            "value": "< 0.6s",
-            "label": "Largest Contentful Paint",
-            "detail": "Measured on real mobile devices"
+            "soort": "aanbouw",
+            "titel": "Aanbouwen",
+            "tekst": "Meer ruimte op de begane grond, bijvoorbeeld een grotere keuken of woonkamer aan de achterkant van het huis."
           },
           {
-            "value": "0",
-            "label": "External Database Overhead",
-            "detail": "Git-backed Keystatic architecture"
+            "soort": "dakkapel",
+            "titel": "Dakkapellen en dakopbouwen",
+            "tekst": "Extra ruimte en licht op zolder, met een dakkapel of een hele verdieping erbij."
           },
           {
-            "value": "100%",
-            "label": "Type Safety",
-            "detail": "End-to-end TypeScript integration"
+            "soort": "badkamer",
+            "titel": "Badkamerrenovatie",
+            "tekst": "De oude badkamer eruit en een nieuwe erin, met tegelwerk, douche of bad en meubel."
           },
           {
-            "value": "14 Days",
-            "label": "Standard Sprint Turnaround",
-            "detail": "From architecture spec to production"
+            "soort": "dakwerk",
+            "titel": "Dakwerken",
+            "tekst": "Nieuwe dakbedekking op een plat dak, en herstel van het hout eronder als dat nodig is."
+          },
+          {
+            "soort": "timmerwerk",
+            "titel": "Timmerwerken",
+            "tekst": "Kozijnen, boeidelen, poorten en bergingen van hout."
+          },
+          {
+            "soort": "renovatie",
+            "titel": "Renovatie",
+            "tekst": "Een keuken, een vloer of een hele kamer opnieuw aanpakken."
+          },
+          {
+            "soort": "verbouwing",
+            "titel": "Complete verbouwingen",
+            "tekst": "Het hele huis, van ruwbouw tot en met de afbouw."
           }
         ]
       }
     },
     {
-      "discriminant": "services",
+      "discriminant": "over",
       "value": {
-        "tagline": "Core Offerings",
-        "heading": "Specialized web engineering for scaling businesses",
-        "description": "We replace complex legacy CMS monoliths with lightweight, high-converting Astro and Keystatic architectures.",
-        "layout": "grid-3",
-        "items": [
-          {
-            "title": "Astro & Static Architecture",
-            "summary": "Lightweight, ultra-fast sites with island hydration, partial prerendering, and optimal SEO scoring.",
-            "tag": "Core Web",
-            "deliverables": "Astro 7, Island hydration, 100/100 Lighthouse target"
-          },
-          {
-            "title": "Keystatic CMS Standardization",
-            "summary": "Structured block-based content management that lives directly inside your Git repository without DB overhead.",
-            "tag": "Content Ops",
-            "deliverables": "Custom Keystatic schema, visual block builder, GitHub sync"
-          },
-          {
-            "title": "Gemini AI Copilot Automation",
-            "summary": "AI workflows that allow your marketing team to prompt layout adjustments, new pages, and content updates safely.",
-            "tag": "AI Workflows",
-            "deliverables": "Google Gemini 2.5 SDK, CLI assistant, prompt API endpoint"
-          }
-        ]
+        "kop": "Aron staat zelf op de bouw",
+        "tekst": "Aron is de man achter Bouwbedrijf A.W. Verberg uit Tiel. Een klein bouwbedrijf voor grote en kleine verbouwingen, van ruwbouw tot en met de afbouw.",
+        "foto": "/fotos/paginas/home/aan-het-werk.jpg",
+        "fotoTekst": "Beton uit de betonwagen, met de kruiwagen naar binnen.",
+        "citaat": "Een vakman die meedenkt met de klant en zijn visie op zaken op een heldere manier weet over te brengen.",
+        "citaatVan": "Gerard Dikker, review op Google"
       }
     },
     {
-      "discriminant": "caseStudies",
+      "discriminant": "offerte",
       "value": {
-        "tagline": "Proven Delivery",
-        "heading": "Selected client outcomes",
-        "subtitle": "Tangible business results delivered through standardized web architecture.",
-        "items": [
-          {
-            "client": "Veloce Fleet Logistics",
-            "title": "Global fleet telemetry portal and client tracking interface",
-            "category": "Web Application",
-            "outcome": "Reduced dispatch latency by 44% with zero downtime across 12 countries",
-            "link": "#"
-          },
-          {
-            "client": "Nordic FinTech Group",
-            "title": "Institutional compliance portal and multi-region marketing hub",
-            "category": "Financial Infrastructure",
-            "outcome": "Migrated from monolithic WordPress to Astro, cutting page weight by 82%",
-            "link": "#"
-          },
-          {
-            "client": "Kroma Private Equity",
-            "title": "Portfolio performance analytics and real-time reporting dashboard",
-            "category": "Design System",
-            "outcome": "Adopted by 12 portfolio companies in under 90 days with uniform brand parity",
-            "link": "#"
-          },
-          {
-            "client": "Aether Health Systems",
-            "title": "Secure patient portal and provider communication engine",
-            "category": "Healthcare IT",
-            "outcome": "Accelerated load times by 65% while maintaining strict HIPAA compliance protocols",
-            "link": "#"
-          }
-        ]
-      }
-    },
-    {
-      "discriminant": "testimonials",
-      "value": {
-        "tagline": "Client Trust",
-        "heading": "What engineering and product leaders say",
-        "items": [
-          {
-            "quote": "Standard Agency delivered our entire marketing platform and Keystatic CMS in two sprints. Our content editors publish daily without touching Git or contacting an engineer.",
-            "author": "Elena Rostova",
-            "role": "VP of Product",
-            "company": "Veloce Logistics"
-          },
-          {
-            "quote": "The cleanest TypeScript and Astro codebase we have seen from an external partner. The Gemini prompt tools made post-launch copy and layout iteration almost instantaneous.",
-            "author": "Marcus Lindqvist",
-            "role": "Chief Technology Officer",
-            "company": "Nordic FinTech"
-          }
-        ]
-      }
-    },
-    {
-      "discriminant": "pricing",
-      "value": {
-        "tagline": "Predictable Engagements",
-        "heading": "Transparent scopes with zero surprise hourly fees",
-        "subtitle": "Choose between focused two-week sprints, full-scale platform engineering, or inline micro-scopes.",
-        "items": [
-          {
-            "name": "Sprint Framework",
-            "price": "$6,500",
-            "period": "/ two-week sprint",
-            "description": "Fast-track marketing site launch, landing page system, and Keystatic CMS setup.",
-            "isPopular": false,
-            "featuresList": "Full Astro 7 architecture\nCustom Keystatic block builder\nGemini copilot integration\nCore Web Vitals guarantee\n2-week turnaround",
-            "ctaLabel": "Book a Sprint",
-            "ctaLink": "#contact"
-          },
-          {
-            "name": "Full Platform Build",
-            "price": "$18,000",
-            "period": "/ fixed engagement",
-            "description": "Comprehensive digital platform with bespoke UI design system, content modeling, and AI workflows.",
-            "isPopular": true,
-            "featuresList": "Dedicated lead engineer & designer\nComplete bespoke UI & layout system\nAdvanced Keystatic workflows\nCustom Gemini AI prompt workflows\n30-day post-launch warranty",
-            "ctaLabel": "Start Platform Engagement",
-            "ctaLink": "#contact"
-          },
-          {
-            "name": "Enterprise Retainer",
-            "price": "$12,000",
-            "period": "/ month",
-            "description": "Ongoing dedicated engineering team for continuous architecture iteration, security, and scaling.",
-            "isPopular": false,
-            "featuresList": "Dedicated engineering squad\nPriority 4-hour SLA response\nContinuous performance audits\nAdvanced multi-region edge deployment\nCustom AI copilot training",
-            "ctaLabel": "Secure Retainer",
-            "ctaLink": "#contact"
-          }
-        ]
-      }
-    },
-    {
-      "discriminant": "ctaBanner",
-      "value": {
-        "heading": "Wawan ganteng punya mazada 2",
-        "subtitle": "Get in touch with our engineering team for an architecture walkthrough, or launch the Keystatic Admin to start editing content right now.",
-        "primaryCtaText": "Schedule Technical Review",
-        "primaryCtaLink": "#contact",
-        "secondaryCtaText": "Explore Keystatic Admin",
-        "secondaryCtaLink": "/keystatic",
-        "position": "dark-panel"
+        "kop": "Vertel wat u wilt laten doen",
+        "tekst": "Bel, mail, of vul kort in waar het om gaat."
       }
     }
   ]

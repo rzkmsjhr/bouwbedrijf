@@ -1,6 +1,27 @@
 # Design Standard
 
-The design rules for every site built from this starter. The tokens are defined in `src/styles/global.css` (`@theme`), and the components that apply them live in `src/components/`. If this document and the code disagree, fix one of them so they match again.
+The design rules for the website of Bouwbedrijf A.W. Verberg. The tokens are defined in `src/styles/global.css` (`@theme`), and the components that apply them live in `src/components/`. If this document and the code disagree, fix one of them so they match again.
+
+---
+
+## Direction
+
+Dial: ENERGY 2 / RHYTHM 3 / MOTION 2
+
+**The page is the logo at full size.** The logo is a gold line that runs in from the left, draws a house, and carries on under the company name. The site uses that line as its structure:
+
+| Choice | Reason |
+|---|---|
+| Opening: the house from the logo with a real project inside it, the line running off both edges of the screen | The visitor sees who it is and the quality of the work in one image |
+| One roof angle everywhere (39.7°, 0.83 in CSS): opening, photo of Aron, house drawing | It is the angle in the logo |
+| Gold is for the line, the quote button and the contact panel | One accent, at the place where the visitor acts |
+| Straight corners, no shadows, no rounded cards | The logo has mitred corners. Boards and tiles do too |
+| Archivo, one family: narrow and heavy for headings, normal width for text | The width axis matches the narrow heavy letters of "A.W. VERBERG" |
+| Photo wall with rows of equal height, before and after side by side | Phone photos come in every shape. This works for one project and for sixty |
+| Drawing of a house next to the services | Homeowners think in parts of their house, not in names of trades |
+| The line is drawn once on load, nothing moves on a loop | Motion explains the drawing and then stops |
+
+Only real photos of the company's own work. Never stock photos, generated images, or the "Badkamerrenovatie" post that Facebook labels as AI content.
 
 ---
 
@@ -19,8 +40,8 @@ The design rules for every site built from this starter. The tokens are defined 
 
 | Scale | Utility prefix | Default | Use for |
 |---|---|---|---|
-| Neutral | `neutral-50` to `neutral-950` | Tailwind slate | Text, surfaces, borders, dark panels |
-| Brand | `brand-50` to `brand-950` | Tailwind indigo | Accents, highlighted words, featured states, links on dark |
+| Neutral | `neutral-50` to `neutral-950` | Grey around the logo letters (`#393939` = 800) | Text, surfaces, borders, dark panels |
+| Brand | `brand-50` to `brand-950` | Gold around the logo line (`#F4D263` = 300) | The line, primary button, contact panel, underlines |
 | Success | `success-*` | Tailwind emerald | Status dots, positive states |
 | Warning | `warning-*` | Tailwind amber | Warnings, "action needed" notices |
 | Danger | `danger-*` | Tailwind rose | Errors, destructive states |
@@ -34,54 +55,48 @@ The design rules for every site built from this starter. The tokens are defined 
 |---|---|---|
 | Heading text | `neutral-900` | `white` |
 | Body text | `neutral-600` (muted) / `neutral-700` | `neutral-300` / `neutral-400` |
-| Subtle text, labels | `neutral-500` / `neutral-400` | `neutral-400` / `neutral-500` |
-| Surface | `white`, `neutral-50` | `neutral-900`, `neutral-800` |
-| Border | `neutral-200` (`/80` for section dividers) | `neutral-800` |
-| Accent | `brand-600` | `brand-400` |
+| Subtle text, labels | `neutral-600` | `neutral-400` / `neutral-500` |
+| Surface | `white`, `neutral-100`, `brand-300` | `neutral-900`, `neutral-800` |
+| Border | `neutral-200`, `neutral-300` | `neutral-600` |
+| Accent | `brand-300` as a fill or line, never as text | `brand-300`, also as text |
 
 **Re-theming a client project.** Replace the `--color-brand-*` values in `global.css` with the client's brand scale (generate 50–950 from the main brand color). Change `--color-neutral-*` only if the brand calls for a warmer or cooler grey. Components need no edits.
 
-**Contrast.** Body text has to reach WCAG AA (4.5:1). On white, `neutral-500` is the lightest shade allowed for text. `neutral-400` on white is below AA, so keep it for non-essential decoration. Known gap: the demo index numbers ("01") and the `LabeledValue` labels use `neutral-400`. Switch them to `neutral-500` when a client needs strict AA.
+**Contrast.** Body text has to reach WCAG AA (4.5:1). On white and `neutral-100`, `neutral-500` is the lightest shade allowed for text. Gold text on a light surface fails until `brand-700`, so use gold as a fill, line or underline there.
 
 ### Typography
 
 | Token | Value | Use |
 |---|---|---|
-| `font-sans` | Plus Jakarta Sans → system UI | Everything (set on `<body>`) |
-| `font-mono` | JetBrains Mono → system mono | Numbers, indexes, technical labels, code |
+| `font-sans` | Archivo Variable → system UI | Everything (set on `<body>`) |
+| `font-mono` | System mono | The Copilot bar only |
 
-Fonts load from Google Fonts in `src/layouts/Layout.astro`. To change a font, update both the `<link>` there and the token.
+The font is self-hosted (`@fontsource-variable/archivo`), imported in `global.css` and preloaded in `src/layouts/Layout.astro`. Headings use the `kop` utility: width 80%, weight 780. To change the font, update the import, the preload and the token.
 
 ### Type scale
 
 The `Heading` atom (`src/components/atoms/Heading.astro`) provides these sizes:
 
-| `size` | Classes | Typical use |
+| `size` | Range | Typical use |
 |---|---|---|
-| `display` | `text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1]` | Hero H1 |
-| `2xl` | `text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight` | Minimal hero H1, dark CTA panel |
-| `xl` | `text-3xl sm:text-4xl font-extrabold` | Section H2 (default) |
-| `lg` | `text-2xl sm:text-3xl font-extrabold` | Compact section H2 (stats, split CTA, rich text) |
-| `md` | `text-xl font-bold` | Card H3 (services) |
-| `sm` | `text-lg font-bold leading-snug` | Card H3 (case studies, pricing) |
-| `xs` | `text-base font-bold` | Small card H3 (features) |
+| `display` | 40 to 76px | H1 of the opening |
+| `xl` | 34 to 60px | Section H2 (default) |
+| `lg` | 28 to 40px | Smaller section H2, H1 in `/beheer` |
+| `md` | 24px | Sub-heading |
+| `sm` | 20px | Small sub-heading |
 
-All heading sizes use `tracking-tight` where they are extrabold.
-
-The `Text` atom provides body sizes: `lead` (`text-lg`, the intro under a section heading), `body` (`text-base`), `sm` (cards), and `xs` (meta). Its tones are `muted` (default, `neutral-600`), `default`, `subtle`, `inverse`, and `inverse-muted`.
+The `Text` atom provides body sizes: `lead` (18 to 20px, intro), `body` (18px), `sm` (16px), and `xs` (14px). Nothing on the public site is smaller than 16px. Its tones are `muted` (default, `neutral-600`), `default`, `subtle`, `inverse`, and `inverse-muted`.
 
 ### Spacing, layout, shape
 
 | Thing | Standard |
 |---|---|
-| Page width | `Container`: `max-w-7xl` (page) · `max-w-5xl` (wide) · `max-w-3xl` (prose) |
-| Gutters | `px-4 sm:px-6 lg:px-8`, from `Container` only |
-| Section rhythm | `Section`: `py-16` (md) · `py-20` (lg, default) · `py-20 lg:py-28` (xl, hero) |
-| Section header → content | `mb-14` |
-| Grid gaps | `gap-8` for card grids, `gap-6` for dense grids |
-| Radius | `rounded-lg` buttons · `rounded-xl` cards · `rounded-2xl` feature cards and panels · `rounded-3xl` hero-scale panels · `rounded-full` pills, dots, avatars |
-| Shadow | `shadow-xs` resting cards · `shadow-md` hover lift · `shadow-xl` dark panels |
-| Section divider | `border-b border-neutral-200/80`, applied by `Section` |
+| Page width | `Container`: 86rem (page) · `max-w-5xl` (wide) · `max-w-3xl` (prose) |
+| Gutters | `px-4 sm:px-8 lg:px-10`, from `Container` only |
+| Section rhythm | `Section`: `md` · `lg` (default) · `xl` |
+| Radius | None |
+| Shadow | None. Photos and colour separate the sections |
+| Tap target | At least 44px (`min-h-11`), main buttons 56px |
 
 ### Breakpoints
 
@@ -116,31 +131,26 @@ src/components/
 
 | Atom | Purpose |
 |---|---|
-| `Button` | CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `link`. Sizes: `sm`, `md`. `block` gives full width. |
+| `Button` | Link with `href`, otherwise a `<button>`. Variants: `primary` (gold), `secondary`, `dark`, `inverse`, `link`. Sizes: `sm`, `md`. `block` gives full width. |
 | `Heading` | `as` (any element, default `h2`) × `size` (see type scale) × `tone` (`default`, `inverse`, `inherit`). |
 | `Text` | Body copy. `as` (any element, default `p`) × `size` × `tone`. |
-| `Eyebrow` | Uppercase kicker above a heading. Always a `<p>`. |
-| `Badge` | `tag`, `label`, `status` (with dot), `brand`. |
-| `StatusDot` | Decorative status dot (`success`, `warning`, `danger`), optional ring. |
-| `LogoMark` | Square monogram. Replace with the client's SVG logo. |
+| `Foto` | Photo from the content with the right size per screen. `prioriteit` only for the large photo at the top of a page. |
+| `Sterren` | Five stars, decorative. The score is always next to it as text. |
 | `Container` | Width plus gutters. |
-| `Section` | Section shell: tone (`default`, `muted`, `inverse`), spacing, divider, container. |
-| `Prose` | Typography for CMS-generated HTML (blog post bodies), built on `@tailwindcss/typography`. `size` (`lg`, `base`) × `tone` (`default`, `inverse`). Its colors come from the `prose-tokens` utility in `global.css`, so re-theming the tokens re-themes posts. Adjust the look with `prose-*:` modifiers in the atom, not custom CSS. |
+| `Section` | Section shell: tone (`default`, `muted`, `inverse`, `goud`), spacing, container. |
+| `Prose`, `StatusDot`, `JsonLd` | From the starter. |
 
 | Molecule | Purpose |
 |---|---|
-| `SectionHeader` | Eyebrow, heading, and description. Renders nothing when all are empty. |
-| `CtaGroup` | Primary and secondary buttons. `tone="dark"` switches to the inverse variants. |
-| `Card` | Panel. `outline`, `muted`, `inverse` × padding × radius, plus `interactive` hover. |
-| `StatItem` | Big value, label, and detail. |
-| `LabeledValue` | Small uppercase label above a value ("Scope", "Key Outcome"). |
-| `Brand` | Logo mark plus site name. |
-| `PostCard` | Blog teaser, the whole card is one link. `featured` for the wide version, `as` for the heading level. |
-| `PostMeta` | Date · reading time · author line. |
+| `ProjectKaart` | One project in the photo wall. Shows before and after side by side when both exist. |
+| `GoogleCijfer` | Score, stars and number of reviews, linked to Google. |
+| `Veld` | Label, help text, form control (slot) and error message. The control gets the `invoer` class. |
 
-Organisms: `Header`, `Footer`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+Organisms: `Header`, `Footer`, `BelBalk` (call and quote buttons at the bottom on phones), `BeheerKop`, `BeheerStand` (tells the owner whether a change is on the site yet), `ProjectFormulier`, `AiAssistantBar`, `SeoHead`, `Analytics`.
 
-### Typography: `Heading`, `Text`, `Eyebrow`
+Sections: `Hero`, `Projecten`, `Reviews`, `Diensten`, `Over`, `Offerte`, `Tekst`.
+
+### Typography: `Heading`, `Text`
 
 There's no single MUI-style `Typography` component on purpose. Picking `Heading` says "this is a heading", and its level is always explicit. Both atoms are polymorphic, so look and element are independent:
 
@@ -186,21 +196,21 @@ Atoms and molecules accept a `class` prop, merged last with `cn()`, so a conflic
 
 1. **Exactly one `<h1>` per page.** On CMS pages it comes from the first hero section. Pages without a hero need their own H1.
 2. **No skipped levels.** H1 → H2 (section) → H3 (card). Never jump to H4.
-3. **Chrome is not content.** Header, footer, newsletter, and widget titles are **not** headings. Use `<p>` (for example `Eyebrow` or a styled `<p>`) so they stay out of the outline. The footer column titles follow this rule.
-4. **Kickers, taglines, and badges are never headings.** Use `Eyebrow` or `Badge`.
+3. **Chrome is not content.** Header, footer, newsletter, and widget titles are **not** headings. Use `<p>` so they stay out of the outline.
+4. **No kicker above a heading.** The heading says it.
 5. **Don't repeat the H1 as an H2** directly below it. Use `Text size="lead"` for an intro under the H1.
-6. **Metric values** (`99.8%`) are `<p>`, not headings.
+6. **The review score** (`5,0`) is a `<p>`, not a heading.
 
 ---
 
 ## 5. Accessibility
 
-- Decorative elements (status dots, check marks, avatar initials) are `aria-hidden="true"`.
+- Decorative elements (stars, the house drawing) are `aria-hidden="true"`.
 - Landmarks: `<header>`, `<nav aria-label="…">`, `<main>`, `<footer>`. Each `<nav>` gets a distinct label.
-- Testimonials use `<figure>` / `<blockquote>` / `<figcaption>`. Key and value lists use `<dl>`.
+- Reviews use `<figure>` / `<blockquote>` / `<figcaption>`. Key and value lists use `<dl>`.
 - Interactive elements are real `<a href>` or `<button>`. Never a clickable `<div>`.
 - Every color pair meets WCAG AA. Check new tokens before shipping.
-- Focus styles are never removed. If a component needs a custom focus style, use `focus-visible:ring-2 ring-brand-500`.
+- Focus styles are never removed. If a component needs a custom focus style, keep the dark ring with the white edge from `global.css`: it shows on white, gold and dark grey.
 
 ---
 
@@ -208,10 +218,9 @@ Atoms and molecules accept a `class` prop, merged last with `cn()`, so a conflic
 
 | Do | Don't |
 |---|---|
-| `<Button href="/contact">Book a call</Button>` | `<a class="px-6 py-3.5 bg-neutral-900 …">` in a section |
+| `<Button href="/#offerte">Offerte aanvragen</Button>` | `<a class="px-6 py-3.5 bg-neutral-900 …">` in a section |
 | `<Heading as="h2" size="lg">` for a smaller H2 | `<h3>` because "it looks the right size" |
-| `text-brand-600` | `text-indigo-600` (generates nothing) |
-| Add a `Card` variant when a new panel style recurs | Copy-paste a card's classes into a third section |
+| `text-neutral-700` | `text-slate-700` (generates nothing) |
 | `<p class="…">Newsletter</p>` in the footer | `<h3>Newsletter</h3>` in the footer |
 | Real client copy in `src/content/pages/*.json` | Lorem ipsum or buzzword filler |
 
@@ -223,13 +232,14 @@ Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a
 
 - Don't target Tailwind classes from CSS files or `querySelector`. Use an `id`, a `data-*` attribute, or a semantic class that Tailwind doesn't style.
 - Classes that appear in a script (e.g. `el.classList.add('hidden')`) are detected and kept automatically.
+- `/beheer` renders on request in production, so every class in its source files, or in a component it imports, is kept too.
 - To debug a renamed class, look it up in `dist/class-map.json`, or build with `OBFUSCATE_CLASSES=false`.
 
 ---
 
 ## 8. Checklist for a new section
 
-1. `npm run make:section <name>` (the template already uses `Section`, `SectionHeader`, `Card`, `Heading`, and `Text`).
+1. `npm run make:section <name>` (the template already uses `Section`, `Heading`, and `Text`).
 2. Register it in `keystatic.config.ts`, `SectionRenderer.astro`, and `src/lib/ai/prompt.ts` (see `AGENTS.md`).
 3. Use only token colors and existing atom and molecule variants, or add a variant there first.
 4. Use H2 for the section title and H3 for item titles. No H1 unless it's a hero.

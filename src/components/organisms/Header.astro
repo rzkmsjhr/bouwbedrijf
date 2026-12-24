@@ -1,66 +1,83 @@
 ---
-import { getNavigation, getSiteSettings } from '../../lib/keystatic';
+/** Organism: kop van de site. Tot 1024px klapt het menu open. Op telefoon staan bellen en offerte onderin (BelBalk). */
+import { getContact, getMenu } from '../../lib/contact';
 import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Button from '../atoms/Button.astro';
-import StatusDot from '../atoms/StatusDot.astro';
 import Container from '../atoms/Container.astro';
-import Brand from '../molecules/Brand.astro';
 
-const navigation = await getNavigation();
-const siteSettings = await getSiteSettings();
-// CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
-const showCmsBadge = isAiCopilotEnabled() && cmsMode() !== 'disabled';
-const cmsHref = cmsEntryPath();
-
-const agencyName = siteSettings?.agencyName || 'Standard Agency';
-const navLinks = navigation?.links || [
-  { label: 'Services', href: '/#services' },
-  { label: 'Work', href: '/#work' },
-  { label: 'Pricing', href: '/#pricing' },
-  { label: 'Contact', href: '/#contact' },
-];
-
-const ctaButton = navigation?.ctaButton || {
-  label: 'Start Project',
-  href: '/#contact',
-};
+const [contact, menu] = await Promise.all([getContact(), getMenu()]);
+// CMS-link alleen voor ontwikkelaars, op omgevingen met de Copilot aan.
+const cmsHref = isAiCopilotEnabled() && cmsMode() !== 'disabled' ? cmsEntryPath() : null;
+const items = [...menu, { href: '/#offerte', label: 'Contact' }];
 ---
 
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
-  <Container>
-    <div class="flex items-center justify-between h-16 sm:h-20">
-      <div class="flex items-center gap-8">
-        <Brand name={agencyName} href="/" />
+<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white">
+  <Container class="flex h-18 items-center justify-between gap-4 xl:gap-6">
+    <a href="/" class="shrink-0 py-2" aria-label={`${contact.naam}, naar de homepage`}>
+      <img src="/logo.svg" alt="" width="868" height="250" class="h-12 w-auto" />
+    </a>
 
-        <nav aria-label="Main" class="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <a
-              href={link.href}
-              class="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+    <nav aria-label="Hoofdmenu" class="hidden items-center lg:flex xl:gap-1">
+      {items.map((item) => (
+        <a
+          href={item.href}
+          class="flex min-h-11 items-center px-2 text-base font-medium whitespace-nowrap xl:px-3 text-neutral-700 decoration-brand-300 decoration-4 underline-offset-8 hover:text-neutral-900 hover:underline"
+        >
+          {item.label}
+        </a>
+      ))}
+      {cmsHref && <a href={cmsHref} class="flex min-h-11 items-center px-3 text-base text-neutral-500 hover:underline">CMS</a>}
+    </nav>
 
-      <div class="flex items-center gap-3">
-        {showCmsBadge && (
-          <a
-            href={cmsHref}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-300 transition-colors"
-            title="Open Keystatic Visual CMS"
-          >
-            <StatusDot size="sm" />
-            Keystatic CMS
-          </a>
-        )}
+    <div class="flex items-center gap-4 xl:gap-5">
+      <a href={contact.telLink} class="kop hidden min-h-11 items-center text-xl whitespace-nowrap text-neutral-900 hover:underline md:flex">{contact.telefoon}</a>
+      <Button href="/#offerte" size="sm" class="whitespace-nowrap max-md:hidden">Offerte aanvragen</Button>
 
-        <Button href={ctaButton.href} size="sm" class="hidden sm:inline-flex">
-          {ctaButton.label}
-        </Button>
-      </div>
+      <button
+        type="button"
+        popovertarget="menu"
+        class="-mr-3 flex min-h-11 items-center gap-2 px-3 text-lg font-semibold text-neutral-900 lg:hidden"
+      >
+        Menu
+        <svg viewBox="0 0 20 14" aria-hidden="true" class="h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M0 2h20M0 12h20" /></svg>
+      </button>
     </div>
   </Container>
 </header>
+
+<div id="menu" popover class="menu w-full border-b-4 border-brand-300 bg-white p-0 lg:hidden">
+  <div class="flex h-18 items-center justify-between px-4 sm:px-8">
+    <img src="/logo.svg" alt="" width="868" height="250" class="h-12 w-auto" />
+    <button type="button" popovertarget="menu" popovertargetaction="hide" class="-mr-3 min-h-11 px-3 text-lg font-semibold text-neutral-900">
+      Sluiten
+    </button>
+  </div>
+  <nav aria-label="Menu" class="px-4 pb-6 sm:px-8">
+    {items.map((item) => (
+      <a href={item.href} data-menu-link class="kop flex min-h-14 items-center border-t border-neutral-200 text-2xl text-neutral-900">
+        {item.label}
+      </a>
+    ))}
+  </nav>
+</div>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0 0 auto;
+    max-width: none;
+    margin: 0;
+    color: inherit;
+  }
+  .menu::backdrop {
+    background: rgb(26 26 25 / 0.5);
+  }
+</style>
+
+<script>
+  const menu = document.getElementById('menu');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-menu-link]')) menu.hidePopover();
+  });
+</script>

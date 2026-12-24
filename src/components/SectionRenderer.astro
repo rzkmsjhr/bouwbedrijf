@@ -1,13 +1,11 @@
 ---
 import HeroSection from './sections/HeroSection.astro';
-import ServicesSection from './sections/ServicesSection.astro';
-import FeaturesSection from './sections/FeaturesSection.astro';
-import StatsSection from './sections/StatsSection.astro';
-import CaseStudiesSection from './sections/CaseStudiesSection.astro';
-import TestimonialsSection from './sections/TestimonialsSection.astro';
-import PricingSection from './sections/PricingSection.astro';
-import CtaSection from './sections/CtaSection.astro';
-import RichTextSection from './sections/RichTextSection.astro';
+import ProjectenSection from './sections/ProjectenSection.astro';
+import ReviewsSection from './sections/ReviewsSection.astro';
+import DienstenSection from './sections/DienstenSection.astro';
+import OverSection from './sections/OverSection.astro';
+import OfferteSection from './sections/OfferteSection.astro';
+import TekstSection from './sections/TekstSection.astro';
 
 interface Props {
   section: {
@@ -19,38 +17,25 @@ interface Props {
 
 const { section, index } = Astro.props;
 
-const knownSections = [
-  'hero',
-  'services',
-  'features',
-  'stats',
-  'caseStudies',
-  'testimonials',
-  'pricing',
-  'ctaBanner',
-  'richText',
-];
+const sections: Record<string, any> = {
+  hero: HeroSection,
+  projecten: ProjectenSection,
+  reviews: ReviewsSection,
+  diensten: DienstenSection,
+  over: OverSection,
+  offerte: OfferteSection,
+  tekst: TekstSection,
+};
 
-const isUnknown = !knownSections.includes(section.discriminant);
+const Component = sections[section.discriminant];
+const extra = section.discriminant === 'tekst' ? { eerste: index === 0 } : {};
 ---
 
-{section.discriminant === 'hero' && <HeroSection {...section.value} />}
-{section.discriminant === 'services' && <ServicesSection {...section.value} />}
-{section.discriminant === 'features' && <FeaturesSection {...section.value} />}
-{section.discriminant === 'stats' && <StatsSection {...section.value} />}
-{section.discriminant === 'caseStudies' && <CaseStudiesSection {...section.value} />}
-{section.discriminant === 'testimonials' && <TestimonialsSection {...section.value} />}
-{section.discriminant === 'pricing' && <PricingSection {...section.value} />}
-{section.discriminant === 'ctaBanner' && <CtaSection {...section.value} />}
-{section.discriminant === 'richText' && <RichTextSection {...section.value} />}
+{Component && <Component {...section.value} {...extra} />}
 
-{isUnknown && import.meta.env.DEV && (
-  <div class="my-6 max-w-4xl mx-auto p-6 rounded-xl border-2 border-dashed border-warning-300 bg-warning-50/50 text-neutral-800 text-center">
-    <p class="font-bold text-sm">
-      Unrendered Section Block: <code class="bg-warning-100 px-1.5 py-0.5 rounded text-warning-900 font-mono text-xs">{section.discriminant}</code>
-    </p>
-    <p class="text-xs text-neutral-600 mt-1">
-      Create a component in <code>src/components/sections/</code> and connect it in <code>SectionRenderer.astro</code>.
-    </p>
-  </div>
+{!Component && import.meta.env.DEV && (
+  <p class="mx-auto my-6 max-w-4xl border-2 border-dashed border-warning-400 p-6 text-center text-neutral-800">
+    Onbekend onderdeel: <code>{section.discriminant}</code>. Maak een component in <code>src/components/sections/</code> en
+    koppel het in <code>SectionRenderer.astro</code>.
+  </p>
 )}

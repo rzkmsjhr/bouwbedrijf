@@ -1,0 +1,25 @@
+{
+  "titel": "Van wasruimte naar badkamer",
+  "soort": "badkamer",
+  "plaats": "",
+  "datum": "2026-03-26",
+  "omschrijving": "Hier stonden alleen een wasmachine en een droger. Nu is het een badkamer met ligbad, wastafel en donkere wandtegels, en de was kan er nog steeds draaien.",
+  "fotos": [
+    {
+      "bestand": "/fotos/projecten/van-wasruimte-naar-badkamer/foto-1.jpg",
+      "moment": "na"
+    },
+    {
+      "bestand": "/fotos/projecten/van-wasruimte-naar-badkamer/foto-2.jpg",
+      "moment": "voor"
+    },
+    {
+      "bestand": "/fotos/projecten/van-wasruimte-naar-badkamer/foto-3.jpg",
+      "moment": "na"
+    },
+    {
+      "bestand": "/fotos/projecten/van-wasruimte-naar-badkamer/foto-4.jpg",
+      "moment": "na"
+    }
+  ]
+}

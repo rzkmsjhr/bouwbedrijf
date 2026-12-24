@@ -1,0 +1,45 @@
+---
+/** Over Aron: de man achter het bedrijf, met een foto van de bouw en een zin uit een echte review. */
+import Foto from '../atoms/Foto.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import { leesFoto } from '../../lib/fotos';
+
+interface Props {
+  kop: string;
+  tekst?: string;
+  foto?: string | null;
+  fotoTekst?: string;
+  citaat?: string;
+  citaatVan?: string;
+}
+const { kop, tekst, foto: pad, fotoTekst, citaat, citaatVan } = Astro.props;
+const foto = await leesFoto(pad);
+---
+
+<section id="over" class="bg-neutral-100 lg:grid lg:min-h-[46rem] lg:grid-cols-2">
+  {foto && (
+    <figure class="relative lg:h-full">
+      <Foto foto={foto} alt={fotoTekst || kop} sizes="(min-width: 1024px) 50vw, 100vw" class="schuin aspect-[4/5] w-full lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" />
+      {fotoTekst && <figcaption class="absolute bottom-0 left-0 bg-neutral-100 py-2 pr-5 pl-4 text-base text-neutral-700 sm:pl-8 lg:pl-10">{fotoTekst}</figcaption>}
+    </figure>
+  )}
+  <div class="flex max-w-2xl flex-col justify-end px-4 py-16 sm:px-8 sm:py-24 lg:px-20">
+    <Heading>{kop}</Heading>
+    {tekst && <Text size="lead" tone="default" class="mt-6 whitespace-pre-line">{tekst}</Text>}
+    {citaat && (
+      <figure class="mt-12 border-t-4 border-brand-300 pt-6">
+        <blockquote class="kop text-2xl leading-snug text-neutral-900 sm:text-3xl sm:leading-snug">“{citaat}”</blockquote>
+        {citaatVan && <figcaption class="mt-3 text-base text-neutral-600">{citaatVan}</figcaption>}
+      </figure>
+    )}
+  </div>
+</section>
+
+<style>
+  /* De bovenhoek volgt de dakhelling uit het logo (39,7 graden). */
+  section :global(.schuin) {
+    --s: clamp(5rem, 15vw, 14rem);
+    clip-path: polygon(0 0, calc(100% - var(--s)) 0, 100% calc(var(--s) * 0.83), 100% 100%, 0 100%);
+  }
+</style>

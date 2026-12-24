@@ -31,23 +31,20 @@ Run `npm run ai:prompt` with your natural language instruction:
 
 ```bash
 # Reorder section positions
-npm run ai:prompt "Move the stats section immediately after the hero, and put testimonials before pricing"
+npm run ai:prompt "Zet de reviews direct na de hero"
 
-# Change component layout and styling
-npm run ai:prompt "Change hero layout to centered with a punchy headline, and change services to a stacked list"
-
-# Rewrite copy for a specific client niche
-npm run ai:prompt "Adapt all content on the home page for a boutique AI engineering firm specializing in supply chain logistics"
+# Change copy
+npm run ai:prompt "Maak de teksten bij de diensten korter"
 
 # Create a brand new page from scratch
-node scripts/ai-assistant.mjs --new="fintech-audit" --title="FinTech Platform Audit" "A high-converting audit landing page with hero, 3 audit tiers in pricing, client proof stats, and a consultation CTA"
+node scripts/ai-assistant.mjs --new="dakkapel" --title="Dakkapel in Tiel" "Een pagina over dakkapellen: opening, projecten en offerte"
 ```
 
 ### Method B: In-Browser Floating AI Copilot
 
 When running `npm run dev`, look at the bottom-right corner of your browser:
 1. The **Gemini AI Copilot** floating bar shows whether your key is active.
-2. Click any of the preset buttons (*"Centered Hero"*, *"Stats to Top"*, *"Stacked Services"*) or type your own custom instruction.
+2. Click any of the preset buttons (*"Reviews hoger"*, *"Aron hoger"*, *"Kortere teksten"*) or type your own custom instruction.
 3. Click **Prompt Gemini** (or **Prompt Claude**) — the backend API (`/api/ai/prompt`) updates the Keystatic JSON files and automatically refreshes your browser to show the new layout.
 
 ### Method C: Keystatic Visual CMS
@@ -63,33 +60,25 @@ Open `http://localhost:4321/keystatic` in your browser:
 
 Every page is composed of blocks in `sections: [...]`. Gemini knows this schema and can manipulate any of these:
 
-| Section | Identifier | Available Layout Options | Notable Fields |
-|---|---|---|---|
-| **Hero** | `hero` | `split-right`, `split-left`, `centered`, `minimal` | `kicker`, `title`, `highlightWord`, `subtitle`, `badgeText`, `primaryCtaText`, `secondaryCtaText`, `featuredMetricNumber` |
-| **Services** | `services` | `grid-3`, `grid-2`, `stacked` | `tagline`, `heading`, `description`, `items: [{ title, summary, tag, deliverables }]` |
-| **Features** | `features` | `2`, `3`, or `4` columns | `tagline`, `heading`, `description`, `items: [{ title, description, badge }]` |
-| **Stats / Proof** | `stats` | `dark`, `bordered`, `clean` | `heading`, `subtitle`, `items: [{ value, label, detail }]` |
-| **Case Studies** | `caseStudies` | 3-column project cards | `tagline`, `heading`, `items: [{ client, title, category, outcome, link }]` |
-| **Testimonials** | `testimonials` | 2-column quotes | `tagline`, `heading`, `items: [{ quote, author, role, company }]` |
-| **Pricing** | `pricing` | 2-column or multi-tier plans | `items: [{ name, price, period, description, isPopular, featuresList, ctaLabel }]` |
-| **CTA Banner** | `ctaBanner` | `dark-panel`, `centered`, `split` | `heading`, `subtitle`, `primaryCtaText`, `secondaryCtaText`, `position` |
-| **Rich Text** | `richText` | `prose`, `wide`, `full` | `title`, `body` (plain text or markdown) |
+| Section | Identifier | Fields |
+|---|---|---|
+| **Opening** | `hero` | `titel`, `tekst`, `project` |
+| **Projects** | `projecten` | `kop`, `tekst`, `aantal` |
+| **Google reviews** | `reviews` | `kop` |
+| **Services** | `diensten` | `kop`, `tekst`, `items: [{ soort, titel, tekst }]` |
+| **About** | `over` | `kop`, `tekst`, `foto`, `fotoTekst`, `citaat`, `citaatVan` |
+| **Quote and contact** | `offerte` | `kop`, `tekst` |
+| **Text** | `tekst` | `kop`, `tekst` |
+
+Projects and reviews are not page content. The owner edits those at `/beheer` ([`BEHEER.md`](BEHEER.md)).
 
 ---
 
 ## 4. Example Prompts You Can Copy & Paste
 
-### Changing Layouts & Visual Hierarchy
-- *"Switch hero to split-left with an editorial feel, change the stats layout to dark contrast, and make the services 2-column cards."*
-- *"Change the CTA banner position to 'split' and make the hero centered with an emerald badge."*
-
-### Reordering Section Positions
-- *"Reorder the page sections so the order is: hero -> caseStudies -> stats -> services -> testimonials -> pricing -> ctaBanner."*
-- *"Place a richText section right after the hero explaining our engineering philosophy, followed by features."*
-
-### Repurposing Content for New Agency Clients
-- *"Rewrite this landing page for a mobile app development agency called 'Kite Studio'. Focus on iOS/Android native performance, 60fps animations, and Fortune 500 delivery."*
-- *"Update the pricing section to show 3 tiers: MVP Prototype (\$8k), Full Product Build (\$24k), and Fractional CTO Retainer (\$5k/mo)."*
+- *"Zet de reviews boven de projecten."*
+- *"Maak de teksten bij de diensten korter."*
+- *"Voeg na 'over' een tekstblok toe met de volgende tekst: …"*
 
 ---
 
@@ -109,20 +98,12 @@ astro-keystatic/
 │   │   ├── Footer.astro
 │   │   ├── SectionRenderer.astro<-- Dynamic block renderer
 │   │   └── sections/            <-- Individual section components
-│   │       ├── HeroSection.astro
-│   │       ├── ServicesSection.astro
-│   │       ├── FeaturesSection.astro
-│   │       ├── StatsSection.astro
-│   │       ├── CaseStudiesSection.astro
-│   │       ├── TestimonialsSection.astro
-│   │       ├── PricingSection.astro
-│   │       ├── CtaSection.astro
-│   │       └── RichTextSection.astro
+│   │       └── …Section.astro
 │   ├── content/
 │   │   ├── pages/               <-- Structured JSON page content
 │   │   │   └── home.json
-│   │   └── settings/            <-- Site & navigation singletons
-│   │       ├── navigation.json
+│   │   └── settings/            <-- Company details, reviews, redirects
+│   │       ├── reviews.json
 │   │       └── site.json
 │   ├── lib/
 │   │   ├── ai/                  <-- Provider layer (gemini.ts, claude.ts) + shared prompt.ts

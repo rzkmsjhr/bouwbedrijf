@@ -14,17 +14,17 @@ import { cn, cva, type VariantProps } from '../../lib/cn';
 export const textVariants = cva('', {
   variants: {
     size: {
-      lead: 'text-lg leading-relaxed',
-      body: 'text-base leading-relaxed',
-      sm: 'text-sm leading-relaxed',
-      xs: 'text-xs',
+      lead: 'text-lg leading-relaxed sm:text-xl sm:leading-relaxed',
+      body: 'text-lg leading-relaxed',
+      sm: 'text-base leading-relaxed',
+      xs: 'text-sm',
     },
     tone: {
       default: 'text-neutral-700',
       muted: 'text-neutral-600',
       subtle: 'text-neutral-500',
       inverse: 'text-white',
-      'inverse-muted': 'text-neutral-400',
+      'inverse-muted': 'text-neutral-300',
     },
   },
   defaultVariants: { size: 'body', tone: 'muted' },

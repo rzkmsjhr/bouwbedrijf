@@ -9,9 +9,11 @@
  */
 import JsonLd from '../atoms/JsonLd.astro';
 import { getSiteSettings } from '../../lib/keystatic';
+import { DEEL_BREEDTE, fotoUrl } from '../../lib/fotos';
+import { getZichtbareProjecten } from '../../lib/projecten';
+import { internationaal } from '../../lib/contact';
 import { absoluteUrl, isIndexable } from '../../lib/site';
 import {
-  blogPostingNode,
   breadcrumbNode,
   faqNode,
   graph,
@@ -34,29 +36,23 @@ export interface SeoProps {
   /** Breadcrumb trail after "Home". Defaults to the current page for any non-home URL. */
   breadcrumbs?: Crumb[];
   language?: string;
-  /** Set on blog posts: switches og:type to article and adds BlogPosting structured data. */
-  article?: {
-    publishedTime: string;
-    modifiedTime?: string;
-    author?: string;
-    section?: string;
-    tags?: string[];
-  };
 }
 
 type Props = SeoProps;
 
-const { title, description, image, noindex = false, schemaType = 'WebPage', faqs = [], breadcrumbs, language = 'en', article } =
+const { title, description, image, noindex = false, schemaType = 'WebPage', faqs = [], breadcrumbs, language = 'nl' } =
   Astro.props;
 
 const settings = await getSiteSettings();
-const siteName = settings?.agencyName || 'Standard Agency';
+const siteName = settings?.agencyName || 'Bouwbedrijf A.W. Verberg';
 const site = Astro.site;
 const canonical = absoluteUrl(Astro.url.pathname, site);
 const home = absoluteUrl('/', site);
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
 
-const shareImage = image || settings?.defaultOgImage || '';
+// Without a chosen image, share the newest project photo.
+const newest = (await getZichtbareProjecten())[0]?.fotos.find((f) => f.moment !== 'voor');
+const shareImage = image || settings?.defaultOgImage || (newest ? fotoUrl(newest, DEEL_BREEDTE, 'jpg') : '');
 const shareImageUrl = shareImage ? absoluteUrl(shareImage, site) : undefined;
 const robots = !isIndexable() || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
 
@@ -69,7 +65,9 @@ const jsonLd = graph([
     url: home,
     description: settings?.siteDescription || undefined,
     email: settings?.contactEmail || undefined,
-    telephone: settings?.contactPhone || undefined,
+    telephone: settings?.contactPhone ? internationaal(settings.contactPhone) : undefined,
+    locality: settings?.location || undefined,
+    logo: absoluteUrl('/logo.svg', site),
     sameAs: (settings?.socialProfiles ?? []).filter((u): u is string => !!u),
   }),
   websiteNode({ url: home, name: siteName, language }),
@@ -79,19 +77,6 @@ const jsonLd = graph([
   ),
   crumbs.length > 0 && breadcrumbNode(canonical, crumbs),
   validFaqs.length > 0 && faqNode(canonical, validFaqs),
-  article &&
-    blogPostingNode({
-      url: canonical,
-      headline: title,
-      description,
-      image: shareImageUrl,
-      datePublished: article.publishedTime,
-      dateModified: article.modifiedTime,
-      authorName: article.author,
-      section: article.section,
-      keywords: article.tags,
-      language,
-    }),
 ]);
 ---
 
@@ -100,11 +85,8 @@ const jsonLd = graph([
 <link rel="canonical" href={canonical} />
 <meta name="robots" content={robots} />
 
-<meta property="og:type" content={article ? 'article' : 'website'} />
-{article && <meta property="article:published_time" content={article.publishedTime} />}
-{article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
-{article?.section && <meta property="article:section" content={article.section} />}
-{article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="nl_NL" />
 <meta property="og:site_name" content={siteName} />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={title} />

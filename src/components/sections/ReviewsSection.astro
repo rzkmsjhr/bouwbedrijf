@@ -1,0 +1,56 @@
+---
+/** Google reviews: het cijfer groot, de teksten letterlijk zoals ze op Google staan. */
+import Button from '../atoms/Button.astro';
+import Heading from '../atoms/Heading.astro';
+import Section from '../atoms/Section.astro';
+import Sterren from '../atoms/Sterren.astro';
+import { getReviews } from '../../lib/keystatic';
+
+interface Props {
+  kop: string;
+}
+const { kop } = Astro.props;
+const reviews = await getReviews();
+const [eerste, ...rest] = reviews?.items ?? [];
+---
+
+{reviews && eerste && (
+  <Section id="reviews" tone="inverse">
+    <div class="grid gap-x-16 gap-y-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-28">
+          <Heading tone="inverse" size="lg">{kop}</Heading>
+          {reviews.cijfer && (
+            <p class="mt-6 flex items-end gap-5">
+              <span class="kop text-[8.5rem] leading-[0.75] text-brand-300 lg:text-[11rem]">{reviews.cijfer}</span>
+              <span class="text-lg leading-snug text-neutral-200">
+                <Sterren class="mb-2 h-5 text-brand-300" />
+                {reviews.aantal && <>{reviews.aantal} reviews<br />op Google</>}
+              </span>
+            </p>
+          )}
+          {reviews.link && (
+            <Button href={reviews.link} target="_blank" rel="noopener" variant="inverse" size="sm" class="mt-14">
+              Lees alle reviews op Google
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        <figure>
+          <blockquote class="kop text-[clamp(1.5rem,1.2rem+1.3vw,2.25rem)] leading-[1.22] whitespace-pre-line text-white" style="text-wrap: pretty">{eerste.tekst}</blockquote>
+          <figcaption class="mt-5 text-lg font-semibold text-brand-300">{eerste.naam}</figcaption>
+        </figure>
+        <div class="mt-14 gap-x-12 md:columns-2">
+          {rest.map((r) => (
+            <figure class="mb-10 break-inside-avoid border-t border-neutral-600 pt-5">
+              <blockquote class="text-lg leading-relaxed whitespace-pre-line text-neutral-200">{r.tekst}</blockquote>
+              <figcaption class="mt-3 text-lg font-semibold text-brand-300">{r.naam}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  </Section>
+)}

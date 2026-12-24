@@ -5,11 +5,10 @@
  * by any page. Pages render the result with the <JsonLd> atom.
  */
 import type {
-  BlogPosting,
   BreadcrumbList,
   FAQPage,
+  GeneralContractor,
   Graph,
-  Organization,
   Thing,
   WebPage,
   WebSite,
@@ -51,6 +50,8 @@ export interface OrganizationInput {
   telephone?: string;
   description?: string;
   sameAs?: string[];
+  /** Plaatsnaam. Geen straatadres: dat staat bewust nergens op de site. */
+  locality?: string;
 }
 
 export interface PageInput {
@@ -76,10 +77,10 @@ const ids = (origin: string) => ({
   website: `${origin}/#website`,
 });
 
-export function organizationNode(input: OrganizationInput): Organization {
+export function organizationNode(input: OrganizationInput): GeneralContractor {
   const origin = new URL(input.url).origin;
   return {
-    '@type': 'Organization',
+    '@type': 'GeneralContractor',
     '@id': ids(origin).organization,
     name: input.name,
     url: input.url,
@@ -88,6 +89,10 @@ export function organizationNode(input: OrganizationInput): Organization {
     ...(input.email && { email: input.email }),
     ...(input.telephone && { telephone: input.telephone }),
     ...(input.sameAs?.length && { sameAs: input.sameAs }),
+    ...(input.locality && {
+      address: { '@type': 'PostalAddress', addressLocality: input.locality, addressCountry: 'NL' },
+      areaServed: input.locality,
+    }),
   };
 }
 
@@ -140,42 +145,6 @@ export function faqNode(pageUrl: string, faqs: Faq[]): FAQPage {
       name: faq.question,
       acceptedAnswer: { '@type': 'Answer', text: faq.answer },
     })),
-  };
-}
-
-export interface ArticleInput {
-  url: string;
-  headline: string;
-  description?: string;
-  image?: string;
-  datePublished: string;
-  dateModified?: string;
-  authorName?: string;
-  section?: string;
-  keywords?: string[];
-  wordCount?: number;
-  language?: string;
-}
-
-/** A blog post. The publisher is the site's Organization node. */
-export function blogPostingNode(input: ArticleInput): BlogPosting {
-  const origin = new URL(input.url).origin;
-  return {
-    '@type': 'BlogPosting',
-    '@id': `${input.url}#article`,
-    headline: input.headline,
-    url: input.url,
-    mainEntityOfPage: { '@id': `${input.url}#webpage` },
-    datePublished: input.datePublished,
-    dateModified: input.dateModified || input.datePublished,
-    publisher: { '@id': ids(origin).organization },
-    ...(input.description && { description: input.description }),
-    ...(input.image && { image: input.image }),
-    ...(input.authorName && { author: { '@type': 'Person', name: input.authorName } }),
-    ...(input.section && { articleSection: input.section }),
-    ...(input.keywords?.length && { keywords: input.keywords.join(', ') }),
-    ...(input.wordCount && { wordCount: input.wordCount }),
-    ...(input.language && { inLanguage: input.language }),
   };
 }
 

@@ -4,7 +4,7 @@ import SectionRenderer from '../components/SectionRenderer.astro';
 import { getPage, getAllPages, pageSeoProps } from '../lib/keystatic';
 
 // One static page per entry in src/content/pages/*.json. `home` is served by index.astro.
-// Ignored when the route renders on demand (ENABLE_AI_COPILOT="true"; see astro.config.mjs).
+// Ignored when the route renders on demand (staging; see astro.config.mjs).
 export async function getStaticPaths() {
   const pages = await getAllPages();
   return pages
@@ -18,7 +18,7 @@ const targetSlug = slug || 'home';
 const page = await getPage(targetSlug);
 
 if (!page) {
-  return Astro.redirect('/404');
+  return new Response(null, { status: 404 }); // Astro toont dan src/pages/404.astro
 }
 
 const sections = (page.sections as any[]) || [];

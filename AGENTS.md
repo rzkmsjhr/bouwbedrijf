@@ -14,6 +14,7 @@ npm run build                  # Production build verification (@astrojs/node)
 npm run check                  # Type check (astro check); CI runs it with the build
 npm run hooks:install          # Turn on the gitleaks pre-commit secret scan (once per clone)
 npm run preview                # Preview production build locally
+npm run preview:staging        # Build and serve locally in staging mode, with /beheer
 npm run make:section <name>    # Scaffold a new modular section component + print schema integrations
 npm run reset:blank            # Wipe agency demo content & reset to blank canvas
 npm run ai:prompt "<prompt>"   # Prompt the AI provider to reorder/modify content and layout
@@ -52,13 +53,16 @@ npm run ai:list                # List all pages and their active sections
 
 6. **Rendering Mode (static by default)**:
    - `astro.config.mjs` uses `output: 'static'` with the `@astrojs/node` adapter.
-   - Content pages (`index.astro`, `[...slug].astro`) are prerendered at build time from `src/content/pages/*.json`. Content changes on production go live on the next build.
+   - Content pages (`index.astro`, `[...slug].astro`, `projecten/[slug].astro`) and resized photos are prerendered at build time from `src/content/pages/*.json`. Content changes on production go live on the next build.
    - Only routes that must run per request opt out with `export const prerender = false` (`/api/*`, Keystatic's injected `/keystatic` and `/api/keystatic`). Do not add `prerender = false` to content pages.
-   - When `ENABLE_AI_COPILOT="true"` at build time (staging), the content pages are switched to on-demand rendering automatically so Copilot/Keystatic edits show without a rebuild.
+   - When `SITE_ENV="staging"` or `ENABLE_AI_COPILOT="true"` at build time, they are switched to on-demand rendering automatically so `/beheer`, Copilot and Keystatic edits show without a rebuild.
 
-7. **Blog** (full guide in `docs/BLOG.md`):
-   - Posts are `src/content/posts/<slug>.mdoc` (Keystatic collection `posts`, schema in `src/lib/cms/blog-schema.ts`). Read them only through `src/lib/blog.ts`, which applies the draft and sort rules.
-   - Drafts must never reach a production build, the sitemap, RSS, or llms.txt.
+7. **Projects, photos and `/beheer`** (full guide in `docs/BEHEER.md`):
+   - Projects are `src/content/projecten/<slug>.json` (Keystatic collection `projecten`, schema in `src/lib/cms/projecten-schema.ts`). Read them only through `src/lib/projecten.ts`, which sorts newest first.
+   - The owner edits projects and reviews at `/beheer`, a Dutch, phone-first screen that writes the same JSON files Keystatic reads. If you change a project or review field, change the Keystatic schema, `src/lib/beheer/opslag.ts`, the API route and the form together.
+   - On production every save is a commit through the GitHub API (`src/lib/beheer/github.ts`), and the host rebuilds. All writes go through `wijzig()` in `opslag.ts`, never straight to disk. Call `haalLaatsteStand()` before a `/beheer` page reads content.
+   - Originals live in `src/content/fotos/`. Pages show resized versions from `/fotos/<width>/…` through the `Foto` atom. Never link to an original.
+   - Every text a visitor or the owner sees is Dutch. Never invent projects, reviews, numbers, guarantees or certificates, and never add a street address.
 
 8. **Page Content Mutations**:
    - To change page structure or copy programmatically, edit `src/content/pages/<slug>.json` directly or use `npm run ai:prompt` (`scripts/ai-assistant.mjs`).
@@ -66,7 +70,7 @@ npm run ai:list                # List all pages and their active sections
 
 9. **Design Standard & Atomic Components** (full rules in `DESIGN.md`, read it before UI work):
    - Components are split into `atoms/` → `molecules/` → `organisms/` and `sections/`. A level imports only from the levels below it.
-   - Build sections from atoms and molecules (`Section`, `SectionHeader`, `Card`, `Heading`, `Text`, `Button`, `Badge`…). Don't hand-write button, heading, or card styles in a section. Add a variant to the atom instead.
+   - Build sections from atoms and molecules (`Section`, `Heading`, `Text`, `Button`, `Foto`, `Veld`…). Don't hand-write button, heading, or card styles in a section. Add a variant to the atom instead.
    - Variants are defined with `cva()` and classes joined with `cn()` (tailwind-merge), both from `src/lib/cn.ts`. A component's `class` prop goes last in `cn()` so it wins conflicts.
    - Colors come from tokens only: `neutral-*`, `brand-*`, `success-*`, `warning-*`, `danger-*`, `white`, `black`. The default Tailwind palette (`slate`, `indigo`…) is disabled and generates no CSS.
    - One `<h1>` per page and no skipped heading levels. Header, footer, and widget titles are `<p>`, not headings.

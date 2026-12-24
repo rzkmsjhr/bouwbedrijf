@@ -5,10 +5,11 @@
  *   1. enabled() check. Disabled endpoints return 404, so they look like they don't exist.
  *   2. Same-origin check (CSRF).
  *   3. Per-IP rate limit.
- *   4. Size-capped JSON body parsing (415 / 413 / 400).
- *   5. Schema validation with zod (strict: unknown fields are rejected).
- *   6. Optional Cloudflare Turnstile verification (`turnstileToken` in the body).
- *   7. The handler. Any thrown error becomes a generic 500. Details are logged, never returned.
+ *   4. guard(), if given. Access checks that must happen before a body is accepted.
+ *   5. Size-capped JSON body parsing (415 / 413 / 400).
+ *   6. Schema validation with zod (strict: unknown fields are rejected).
+ *   7. Optional Cloudflare Turnstile verification (`turnstileToken` in the body).
+ *   8. The handler. Any thrown error becomes a generic 500. Details are logged, never returned.
  *
  * Every other HTTP method gets a 405 with an Allow header.
  */
@@ -29,6 +30,8 @@ interface EndpointOptions<S extends z.ZodObject> {
   turnstile?: boolean;
   /** Return false to make the endpoint 404 (e.g. feature flags). */
   enabled?: () => boolean;
+  /** Runs before the body is read. Throw an HttpError to refuse, e.g. when the caller isn't signed in. */
+  guard?: (ctx: APIContext) => void;
   handler: (input: z.infer<S>, ctx: APIContext & { ip: string }) => Promise<Response> | Response;
 }
 
@@ -51,6 +54,8 @@ export function defineJsonEndpoint<S extends z.ZodObject>(options: EndpointOptio
       if (!limit.ok) {
         throw new HttpError(429, 'Too many requests. Please slow down.', { 'Retry-After': String(limit.retryAfter) });
       }
+
+      options.guard?.(ctx);
 
       const raw = await readJsonBody(ctx.request, maxBytes);
       const parsed = bodySchema.safeParse(raw);

@@ -1,0 +1,60 @@
+---
+/**
+ * Organism: meldt in /beheer of alles wat is opgeslagen ook op de site staat. De statische site wordt
+ * na elke wijziging opnieuw gebouwd; zolang dat loopt kijkt dit blok om de twintig seconden opnieuw.
+ * In de slot: een link die pas verschijnt als de wijziging op de site staat.
+ */
+import { staatLive } from '../../lib/beheer/opslag';
+
+interface Props {
+  /** Uitkomst van haalLaatsteStand(), dat de pagina aanroept voordat ze iets leest. */
+  bereikbaar: boolean;
+  /** Wat er net is gebeurd, bijvoorbeeld: Het project is verwijderd. */
+  melding?: string;
+}
+const { bereikbaar, melding } = Astro.props;
+const live = await staatLive();
+const wacht = bereikbaar && !live;
+---
+
+{!bereikbaar && (
+  <p role="alert" class="mb-8 border-2 border-danger-700 p-4 text-lg text-neutral-900">
+    De opslag is nu niet bereikbaar. U ziet misschien niet de laatste versie en opslaan lukt nu niet. Probeer het over een paar minuten opnieuw.
+  </p>
+)}
+{(melding || wacht) && (
+  <div role="status" data-wacht={wacht || undefined} class="mb-8 bg-brand-100 p-4 text-lg text-neutral-900">
+    {melding && <p class="font-semibold">{melding}</p>}
+    {wacht && (
+      <div data-bezig>
+        <p>{melding ? 'De site wordt nu bijgewerkt.' : 'De site wordt nog bijgewerkt met uw laatste wijziging.'} Dat duurt meestal een paar minuten. U kunt dit scherm gewoon sluiten.</p>
+        <p class="mt-2 text-base">Staat het er na een uur nog niet op? Vraag dan de maker van uw website om te kijken.</p>
+      </div>
+    )}
+    {bereikbaar && (
+      <p data-klaar hidden={wacht}>
+        {wacht && 'Uw wijziging staat nu op de site. '}<slot />
+      </p>
+    )}
+  </div>
+)}
+
+<script>
+  import { verstuur } from '../../lib/beheer/client';
+
+  const blok = document.querySelector<HTMLElement>('[data-wacht]');
+  if (blok) {
+    const kijk = async () => {
+      // Een telefoon in de broekzak hoeft niet te blijven vragen.
+      if (document.hidden) return;
+      const { live } = await verstuur<{ live: boolean }>('stand', {}).catch(() => ({ live: false }));
+      if (!live) return;
+      clearInterval(klok);
+      document.removeEventListener('visibilitychange', kijk);
+      blok.querySelector<HTMLElement>('[data-bezig]')!.hidden = true;
+      blok.querySelector<HTMLElement>('[data-klaar]')!.hidden = false;
+    };
+    const klok = setInterval(kijk, 20_000);
+    document.addEventListener('visibilitychange', kijk);
+  }
+</script>

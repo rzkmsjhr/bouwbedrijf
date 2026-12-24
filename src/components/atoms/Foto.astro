@@ -1,0 +1,32 @@
+---
+/**
+ * Atom: een foto uit de content, in de juiste maat voor het scherm (zie src/lib/fotos.ts).
+ * `prioriteit` alleen voor de grote foto bovenaan een pagina.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { fotoSrcset, fotoUrl, type Foto } from '../../lib/fotos';
+import { cn } from '../../lib/cn';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> {
+  foto: Foto;
+  alt: string;
+  sizes: string;
+  prioriteit?: boolean;
+}
+
+const { foto, alt, sizes, prioriteit = false, class: className, ...rest } = Astro.props;
+---
+
+<img
+  src={fotoUrl(foto, 960)}
+  srcset={fotoSrcset(foto)}
+  sizes={sizes}
+  width={foto.breedte}
+  height={foto.hoogte}
+  alt={alt}
+  loading={prioriteit ? 'eager' : 'lazy'}
+  fetchpriority={prioriteit ? 'high' : undefined}
+  decoding="async"
+  class={cn('block bg-neutral-200 object-cover', className)}
+  {...rest}
+/>

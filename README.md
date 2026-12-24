@@ -1,8 +1,15 @@
-# Agency Standardization Framework: Astro + Keystatic + AI Copilot
+# Website Bouwbedrijf A.W. Verberg
 
-A production-grade, standardized digital agency framework built with **Astro 7**, **Keystatic CMS**, **Tailwind CSS v4**, and an **AI Copilot** powered by Google Gemini or Anthropic Claude.
+Homepage and project pages for a small construction company in Tiel, built on the agency starter: **Astro 7**, **Keystatic CMS**, **Tailwind CSS v4**, and an **AI Copilot** (Google Gemini or Anthropic Claude).
 
-Engineered for rapid client delivery, zero database maintenance, drag-and-drop CMS management, and instant prompt-driven content and layout adaptation.
+The owner manages projects and Google reviews himself at `/beheer`, in Dutch, on his phone: see [`docs/BEHEER.md`](docs/BEHEER.md).
+
+See it the way staging runs it, including `/beheer`:
+
+```bash
+npm install
+npm run preview:staging   # http://localhost:4330
+```
 
 ---
 
@@ -33,9 +40,10 @@ The default package manager is **npm** (`package-lock.json` is the committed loc
 | `npm run check` | Type checks the project (`astro check`) | Run before every pull request; CI runs it with the build |
 | `npm run hooks:install` | Turns on the gitleaks pre-commit secret scan | Once per clone; needs gitleaks installed (`docs/SECURITY.md`) |
 | `npm run preview` | Previews the compiled production build locally | Tests the production build before deployment |
+| `npm run preview:staging` | Builds and serves the site in staging mode, with `/beheer` | `npm run preview:staging -- --skip-build` |
 | `npm run make:section <name>` | **Scaffolds a new modular section** | Generates component + prints Keystatic, renderer & AI schemas |
 | `npm run reset:blank` | **Wipes demo & resets to blank canvas** | Prepares clean boilerplate for a new client project |
-| `npm run ai:prompt "<prompt>"` | Prompts the AI provider to modify content & layouts | `npm run ai:prompt "Move stats above services"` |
+| `npm run ai:prompt "<prompt>"` | Prompts the AI provider to modify content & layouts | `npm run ai:prompt "Zet reviews boven projecten"` |
 | `npm run ai:status` | Validates the AI provider's key & model | Checks `.env` key and displays current active model |
 | `npm run ai:list` | Lists all pages and their active sections | Quick terminal overview of content structure |
 
@@ -81,15 +89,13 @@ Open:
 All pages are assembled from modular section blocks stored as JSON in `src/content/pages/*.json`.
 
 ### Available Standard Blocks:
-* `hero`: Split or centered hero banner with CTA buttons.
-* `services`: Grid or stacked list of agency capabilities.
-* `features`: 2/3-column card features with iconography.
-* `stats`: Light, dark, or bordered metric callouts.
-* `caseStudies`: Portfolio cards with tags, metrics, and case study links.
-* `testimonials`: Client quotes with star ratings and author badges.
-* `pricing`: Dynamic 2/3-column pricing tier cards.
-* `ctaBanner`: High-conversion lead-gen banner.
-* `richText`: Clean typography block for long-form content.
+* `hero`: The house from the logo with a project photo inside it.
+* `projecten`: Photo wall of all projects, newest first, with a filter per type of work.
+* `reviews`: Google score and reviews (data in `src/content/settings/reviews.json`).
+* `diensten`: Services next to a drawing of a house that lights up the chosen part.
+* `over`: The person behind the company.
+* `offerte`: Phone number, e-mail address and quote form.
+* `tekst`: Plain text block.
 
 ### Adding a New Custom Section:
 Run the agency scaffolder:
@@ -107,16 +113,16 @@ This automatically creates `src/components/sections/FaqSection.astro` and output
 
 ### 1. In-Browser Floating Widget
 When `ENABLE_AI_COPILOT="true"`, a floating Copilot bar appears on the bottom-right of the screen.
-* Enter natural language instructions (e.g. *"Change hero layout to centered and make services stacked"*).
+* Enter natural language instructions (e.g. *"Zet de reviews boven de projecten"*).
 * Click **Prompt Gemini** / **Prompt Claude** &rarr; the page updates and hot-reloads within 1-2 seconds.
 * **Unlimited Multi-Step Undo**: Every prompt snapshot is saved to disk in `src/content/pages/.history/`. The bar dynamically displays `↶ Undo (3)`, `↶ Undo (2)`, `↶ Undo (1)` allowing complete rollback step-by-step.
 
 ### 2. Terminal CLI
 You can also prompt from your terminal:
 ```bash
-npm run ai:prompt "Move stats above services and rewrite copy for a dental clinic"
-npm run ai:prompt -- --page=contact --provider=claude "Make the hero centered"
-npm run ai:prompt -- --page=contact --undo     # same undo stack as the browser bar
+npm run ai:prompt "Maak de teksten bij de diensten korter"
+npm run ai:prompt -- --page=home --provider=claude "Zet reviews boven projecten"
+npm run ai:prompt -- --page=home --undo     # same undo stack as the browser bar
 ```
 
 ### 3. Multi-Page Scoping

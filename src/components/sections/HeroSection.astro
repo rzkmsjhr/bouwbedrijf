@@ -1,120 +1,219 @@
 ---
-import Section from '../atoms/Section.astro';
-import Badge from '../atoms/Badge.astro';
-import Eyebrow from '../atoms/Eyebrow.astro';
+/**
+ * Opening: het logo op ware grootte. In het huis staat echt werk, de daklijn loopt door langs de
+ * tekst, net als op de bus. Heeft het project een foto "voor" én "na", dan kan de bezoeker wisselen.
+ *
+ * Alle maten staan in --u: één eenheid uit het logo (zie public/logo.svg voor de coördinaten).
+ */
+import Foto from '../atoms/Foto.astro';
+import Button from '../atoms/Button.astro';
+import Container from '../atoms/Container.astro';
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
-import Button from '../atoms/Button.astro';
-import StatusDot from '../atoms/StatusDot.astro';
-import Card from '../molecules/Card.astro';
-import CtaGroup from '../molecules/CtaGroup.astro';
+import GoogleCijfer from '../molecules/GoogleCijfer.astro';
+import { getContact } from '../../lib/contact';
+import { getReviews } from '../../lib/keystatic';
+import { getZichtbareProjecten } from '../../lib/projecten';
 
 interface Props {
-  kicker?: string;
-  title: string;
-  highlightWord?: string;
-  subtitle?: string;
-  layout?: 'split-right' | 'split-left' | 'centered' | 'minimal';
-  badgeText?: string;
-  primaryCtaText?: string;
-  primaryCtaLink?: string;
-  secondaryCtaText?: string;
-  secondaryCtaLink?: string;
-  featuredMetricNumber?: string;
-  featuredMetricLabel?: string;
+  titel: string;
+  tekst?: string;
+  project?: string | null;
 }
+const { titel, tekst, project: gekozen } = Astro.props;
 
-const {
-  kicker = 'Digital Product Studio',
-  title = 'Crafting resilient digital platforms for ambitious teams',
-  highlightWord,
-  subtitle = 'We engineer high-performance websites, custom web apps, and design systems with relentless focus on speed, clarity, and craftsmanship.',
-  layout = 'split-right',
-  badgeText,
-  primaryCtaText = 'Start a Conversation',
-  primaryCtaLink = '#contact',
-  secondaryCtaText = 'View Our Work',
-  secondaryCtaLink = '#work',
-  featuredMetricNumber = '99.8%',
-  featuredMetricLabel = 'Client retention & delivery accuracy',
-} = Astro.props;
+const [projecten, contact, reviews] = await Promise.all([getZichtbareProjecten(), getContact(), getReviews()]);
+const project = projecten.find((p) => p.slug === gekozen) ?? projecten[0];
+const voor = project?.fotos.find((f) => f.moment === 'voor');
+const na = project?.fotos.find((f) => f.moment === 'na') ?? project?.fotos[0];
+const wissel = !!voor && !!na && voor !== na;
+const sizes = '(min-width: 1024px) 45vw, 90vw';
 ---
 
-<Section spacing="xl" class="relative overflow-hidden">
-  {layout === 'centered' && (
-    <div class="max-w-3xl mx-auto text-center">
-      {badgeText && <Badge variant="status" class="mb-6">{badgeText}</Badge>}
-      {kicker && <Eyebrow class="mb-3">{kicker}</Eyebrow>}
-      <Heading as="h1" size="display" class="mb-6">
-        {title}
-        {highlightWord && <span class="block text-brand-600 mt-1">{highlightWord}</span>}
-      </Heading>
-      {subtitle && <Text size="lead" class="sm:text-xl mb-10 max-w-2xl mx-auto">{subtitle}</Text>}
-      <CtaGroup
-        align="center"
-        primaryText={primaryCtaText}
-        primaryHref={primaryCtaLink}
-        secondaryText={secondaryCtaText}
-        secondaryHref={secondaryCtaLink}
-      />
+<section class="hero overflow-x-clip bg-white">
+  <Container class="hero-raster">
+    <div class="hero-titel">
+      <Heading as="h1" size="display">{titel}</Heading>
     </div>
-  )}
 
-  {layout === 'minimal' && (
-    <div class="max-w-4xl">
-      {kicker && <Eyebrow class="mb-4">{kicker}</Eyebrow>}
-      <Heading as="h1" size="2xl" class="mb-6">{title}</Heading>
-      {subtitle && <Text size="lead" class="max-w-2xl mb-8">{subtitle}</Text>}
-      {primaryCtaText && (
-        <Button href={primaryCtaLink} variant="link">{primaryCtaText} &rarr;</Button>
+    <div class="huis" data-huis>
+      {na && <Foto foto={na} alt={na.alt} sizes={sizes} prioriteit class="huis-foto" data-moment="na" />}
+      {wissel && <Foto foto={voor} alt={voor.alt} sizes={sizes} class="huis-foto huis-voor" data-moment="voor" />}
+
+      <svg class="huis-lijn" viewBox="0 0 270 245" aria-hidden="true" fill="none" stroke="currentColor" stroke-miterlimit="10">
+        {/* Potloodlijn: het huis staat er meteen, het goud wordt eroverheen getrokken. */}
+        <path class="potlood" d="M0 117.5L135 5.5L191.5 52.4V24H226.5V81.4L270 117.5" />
+        <path class="trek trek-1" pathLength="1" d="M0 117.5L135 5.5L191.5 52.4V24H226.5V81.4L270 117.5" />
+        <path class="lijn-ver" d="M1 117.5H-2000M269 117.5H3000" />
+      </svg>
+      {/* De muren lopen door tot de vloer, ook als de tekst ernaast hoger is dan het huis. */}
+      <svg class="huis-lijn huis-muren" viewBox="0 0 270 245" preserveAspectRatio="xMidYMin meet" aria-hidden="true" fill="none" stroke="currentColor" stroke-miterlimit="10">
+        <path class="potlood" d="M30.3 420V136L135 49L240 136V420" />
+        <path class="trek trek-2" pathLength="1" d="M30.3 420V136L135 49L240 136V420" />
+      </svg>
+
+      {wissel && (
+        <div class="wissel" role="group" aria-label="Wissel tussen de foto voor en na het werk">
+          <button type="button" data-toon="voor" aria-pressed="false">Voor</button>
+          <button type="button" data-toon="na" aria-pressed="true">Na</button>
+        </div>
       )}
     </div>
-  )}
 
-  {(layout === 'split-right' || layout === 'split-left') && (
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-      <div class:list={['lg:col-span-7', layout === 'split-left' && 'lg:order-2']}>
-        {badgeText && <Badge variant="status" class="mb-6">{badgeText}</Badge>}
-        {kicker && <Eyebrow class="mb-3">{kicker}</Eyebrow>}
-        <Heading as="h1" size="display" class="mb-6">
-          {title}
-          {highlightWord && <span class="block text-brand-600 mt-1">{highlightWord}</span>}
-        </Heading>
-        {subtitle && <Text size="lead" class="sm:text-xl mb-8 max-w-xl">{subtitle}</Text>}
-        <CtaGroup
-          primaryText={primaryCtaText}
-          primaryHref={primaryCtaLink}
-          secondaryText={secondaryCtaText}
-          secondaryHref={secondaryCtaLink}
-        />
+    <div class="hero-tekst">
+      {tekst && <Text size="lead" tone="default" class="max-w-[34rem]">{tekst}</Text>}
+      {/* Op telefoon staan deze twee al vast onderin (BelBalk). */}
+      <div class="mt-7 flex flex-wrap gap-3 max-md:hidden">
+        <Button href="#offerte">Offerte aanvragen</Button>
+        <Button href={contact.telLink} variant="secondary">Bel {contact.telefoon}</Button>
       </div>
-
-      <div class:list={['lg:col-span-5', layout === 'split-left' && 'lg:order-1']}>
-        <Card variant="inverse" padding="lg" radius="2xl" class="relative">
-          <div class="flex items-center justify-between pb-6 border-b border-neutral-800">
-            <span class="text-xs font-mono uppercase tracking-wider text-neutral-400">Project Engine</span>
-            <StatusDot ring class="w-2.5 h-2.5" />
-          </div>
-          <div class="my-8">
-            <p class="text-4xl sm:text-5xl font-black tracking-tight text-white">{featuredMetricNumber}</p>
-            <p class="text-sm font-medium text-neutral-300 mt-2">{featuredMetricLabel}</p>
-          </div>
-          <dl class="pt-6 border-t border-neutral-800/80 space-y-3 text-xs font-mono">
-            <div class="flex items-center justify-between">
-              <dt class="text-neutral-400">Architecture</dt>
-              <dd class="text-neutral-200 font-semibold">Astro + Keystatic</dd>
-            </div>
-            <div class="flex items-center justify-between">
-              <dt class="text-neutral-400">AI Layer</dt>
-              <dd class="text-success-400 font-semibold">Gemini 2.5 Active</dd>
-            </div>
-            <div class="flex items-center justify-between">
-              <dt class="text-neutral-400">Deployment</dt>
-              <dd class="text-neutral-200 font-semibold">Edge / Node / Static</dd>
-            </div>
-          </dl>
-        </Card>
-      </div>
+      {reviews?.cijfer && reviews.link && (
+        <GoogleCijfer cijfer={reviews.cijfer} aantal={reviews.aantal} link={reviews.link} class="mt-4 md:mt-6" />
+      )}
+      {project && (
+        <p class="mt-1">
+          <a href={project.url} class="inline-flex min-h-11 items-center text-base text-neutral-600 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-900 hover:decoration-neutral-900">
+            In het huis: {project.titel.charAt(0).toLowerCase() + project.titel.slice(1)}
+          </a>
+        </p>
+      )}
     </div>
-  )}
-</Section>
+  </Container>
+</section>
+
+<style>
+  .hero {
+    /* Het dak is 270 eenheden breed en past op telefoon precies tussen de marges. */
+    --u: min(calc((100vw - 2rem) / 270), 2px);
+    padding-block: 2.25rem 3rem;
+  }
+  .huis {
+    position: relative;
+    width: calc(270 * var(--u));
+    height: calc(245 * var(--u));
+    margin: 1.25rem auto 2.25rem;
+  }
+  .huis :global(.huis-foto) {
+    position: absolute;
+    left: calc(30.3 * var(--u));
+    top: calc(49 * var(--u));
+    width: calc(209.7 * var(--u));
+    height: calc(100% - 49 * var(--u));
+    clip-path: polygon(0 calc(87 * var(--u)), 50% 0, 100% calc(87 * var(--u)), 100% 100%, 0 100%);
+    object-position: 38% 50%;
+  }
+  .huis :global(.huis-voor) {
+    object-position: 50% 62%;
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+  .huis[data-nu='voor'] :global(.huis-voor) {
+    opacity: 1;
+  }
+  .huis-lijn {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: calc(245 * var(--u));
+    overflow: visible;
+    color: var(--color-brand-300);
+    stroke-width: 4;
+    pointer-events: none;
+  }
+  .huis-muren {
+    height: 100%;
+    overflow: hidden;
+  }
+  .potlood {
+    stroke: var(--color-brand-100);
+  }
+  .wissel {
+    position: absolute;
+    bottom: 0;
+    left: calc(135 * var(--u));
+    translate: -50% 0;
+    display: flex;
+    background: var(--color-white);
+    padding: 4px 4px 0;
+  }
+  .wissel button {
+    min-height: 2.75rem;
+    min-width: 4.5rem;
+    padding-inline: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-neutral-700);
+  }
+  .wissel button:hover {
+    background: var(--color-neutral-100);
+  }
+  .wissel button[aria-pressed='true'] {
+    background: var(--color-neutral-800);
+    color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      --u: clamp(1.9px, min(0.196vw, (100svh - 8.5rem) / 245), 2.6px);
+      padding-block: 2.5rem 0;
+    }
+    .hero :global(.hero-raster) {
+      display: grid;
+      grid-template-columns: calc(270 * var(--u)) minmax(0, 1fr);
+      /* De rijen delen de daklijn. Een lange titel duwt de lijn omlaag in plaats van in de kop te lopen. */
+      grid-template-rows: minmax(calc(117.5 * var(--u)), auto) minmax(calc(127.5 * var(--u)), auto);
+      column-gap: 1.5rem;
+    }
+    .huis {
+      grid-area: 2 / 1;
+      height: auto;
+      margin: calc(-117.5 * var(--u)) 0 0;
+    }
+    .hero-titel {
+      grid-area: 1 / 2;
+      container-type: inline-size;
+      align-self: end;
+      padding-bottom: calc(14 * var(--u));
+    }
+    .hero-tekst {
+      grid-area: 2 / 2;
+      padding-top: calc(15 * var(--u));
+      padding-bottom: 2rem;
+    }
+    .hero :global(h1) {
+      /* Naar de breedte van de eigen kolom, zodat de titel op elk scherm even vaak afbreekt. */
+      font-size: clamp(2.5rem, min(11.8cqi, 33 * var(--u)), 4.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* De lijn wordt één keer getrokken, zoals je een huis schetst. */
+    .trek {
+      stroke-dasharray: 1;
+      animation: trek 1s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+    }
+    .trek-2 {
+      animation-delay: 0.35s;
+    }
+    @keyframes trek {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  for (const huis of document.querySelectorAll<HTMLElement>('[data-huis]')) {
+    const knoppen = huis.querySelectorAll<HTMLButtonElement>('[data-toon]');
+    for (const knop of knoppen) {
+      knop.addEventListener('click', () => {
+        huis.dataset.nu = knop.dataset.toon;
+        for (const k of knoppen) k.setAttribute('aria-pressed', String(k === knop));
+      });
+    }
+  }
+</script>

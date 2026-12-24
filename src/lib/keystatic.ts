@@ -3,27 +3,6 @@ import keystaticConfig from '../../keystatic.config';
 
 export const reader = createReader(process.cwd(), keystaticConfig);
 
-export type PageSection = {
-  discriminant:
-    | 'hero'
-    | 'services'
-    | 'features'
-    | 'stats'
-    | 'caseStudies'
-    | 'testimonials'
-    | 'pricing'
-    | 'ctaBanner'
-    | 'richText';
-  value: Record<string, any>;
-};
-
-export type PageData = {
-  slug: string;
-  title: string;
-  description?: string;
-  sections?: PageSection[];
-};
-
 export async function getPage(slug: string) {
   try {
     const page = await reader.collections.pages.read(slug);
@@ -54,21 +33,11 @@ export async function getSiteSettings() {
   }
 }
 
-export async function getBlogSettings() {
+export async function getReviews() {
   try {
-    return await reader.singletons.blog.read();
+    return await reader.singletons.reviews.read();
   } catch (error) {
-    console.error('Error reading blog settings:', error);
-    return null;
-  }
-}
-
-export async function getNavigation() {
-  try {
-    const nav = await reader.singletons.navigation.read();
-    return nav;
-  } catch (error) {
-    console.error('Error reading navigation:', error);
+    console.error('Error reading reviews:', error);
     return null;
   }
 }

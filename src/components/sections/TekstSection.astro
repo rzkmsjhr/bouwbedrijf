@@ -1,0 +1,21 @@
+---
+/** Tekstblok voor gewone pagina's. Een lege regel begint een nieuwe alinea. */
+import Heading from '../atoms/Heading.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+
+interface Props {
+  kop: string;
+  tekst?: string;
+  /** Eerste blok op een pagina zonder opening: dan is dit de h1. */
+  eerste?: boolean;
+}
+const { kop, tekst = '', eerste = false } = Astro.props;
+---
+
+<Section width="wide">
+  <Heading as={eerste ? 'h1' : 'h2'}>{kop}</Heading>
+  <div class="mt-6 max-w-2xl space-y-5">
+    {tekst.split(/\n{2,}/).filter((a) => a.trim()).map((alinea) => <Text class="whitespace-pre-line">{alinea}</Text>)}
+  </div>
+</Section>

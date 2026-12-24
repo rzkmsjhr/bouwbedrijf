@@ -1,0 +1,26 @@
+---
+/** Molecule: het Google-cijfer met sterren, als link naar de Google-pagina. */
+import Sterren from '../atoms/Sterren.astro';
+import { cn } from '../../lib/cn';
+
+interface Props {
+  cijfer: string;
+  aantal: number | null;
+  link: string;
+  class?: string;
+}
+const { cijfer, aantal, link, class: className } = Astro.props;
+---
+
+<a
+  href={link}
+  target="_blank"
+  rel="noopener"
+  class={cn('group inline-flex min-h-11 flex-wrap items-center gap-x-3 text-lg text-neutral-900', className)}
+>
+  <span class="kop text-3xl">{cijfer}</span>
+  <Sterren class="h-5 text-brand-500" />
+  <span class="underline decoration-brand-400 decoration-2 underline-offset-4 group-hover:decoration-neutral-900">
+    {aantal ? `${aantal} reviews op Google` : 'Reviews op Google'}
+  </span>
+</a>

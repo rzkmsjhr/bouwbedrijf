@@ -10,14 +10,14 @@
  * and the package then rewrites the finished output.
  *
  * What gets renamed: classes that are (1) in a class attribute, (2) styled by our CSS,
- * and (3) not mentioned in any script. That keeps hooks for third-party scripts
+ * and (3) not mentioned in any script or in a page rendered on request. That keeps hooks for third-party scripts
  * (`cf-turnstile`) and classes toggled from JS working. Script contents are never
  * changed, so CSP script hashes stay valid. JavaScript bundles (the Keystatic admin)
  * aren't touched either.
  *
- * Only safe when every page that uses Tailwind is prerendered: HTML rendered on
- * request would still carry the original names. The integration checks this and
- * skips itself otherwise (e.g. staging builds with ENABLE_AI_COPILOT=true).
+ * HTML rendered on request still carries the original names. A few such pages (/beheer) are
+ * fine: every class mentioned in their source files, or in a file they import, is kept.
+ * Staging renders all content on request, so it is switched off there in astro.config.mjs.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,6 +69,26 @@ function eachPart(
   return out + onMarkup(html.slice(last));
 }
 
+/** Every word in these source files and the local files they import, directly or not. */
+function wordsInSources(files: string[]): Set<string> {
+  const words = new Set<string>();
+  const seen = new Set<string>();
+  const queue = [...files];
+  for (let file = queue.pop(); file; file = queue.pop()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const text = fs.readFileSync(file, 'utf8');
+    text.split(/[\s'"`{}]+/).forEach((w) => words.add(w));
+    for (const [, spec] of text.matchAll(/(?:from|import)\s*\(?['"](\.[^'"]+)['"]/g)) {
+      const base = path.resolve(path.dirname(file), spec!);
+      const found = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((f) => fs.statSync(f, { throwIfNoEntry: false })?.isFile());
+      if (!found) throw new Error(`[obfuscate-classes] Can't find ${spec}, imported by ${file}.`);
+      if (/\.(astro|[jt]sx?)$/.test(found)) queue.push(found);
+    }
+  }
+  return words;
+}
+
 export interface ObfuscateClassesOptions {
   enabled: boolean;
   /**
@@ -81,7 +101,7 @@ export interface ObfuscateClassesOptions {
 }
 
 export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIntegration {
-  let onDemandPages: string[] = [];
+  let onDemandPages: { pattern: string; entrypoint: string }[] = [];
   let outDir: URL;
   let root: URL;
 
@@ -95,13 +115,13 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
       'astro:routes:resolved': ({ routes }) => {
         onDemandPages = routes
           .filter((r) => r.type === 'page' && r.origin !== 'internal' && !r.isPrerendered && !r.pattern.startsWith('/keystatic'))
-          .map((r) => r.pattern);
+          .map((r) => ({ pattern: r.pattern, entrypoint: r.entrypoint }));
       },
       'astro:build:done': async ({ dir, logger }) => {
         if (!opts.enabled) return;
+        const onDemandWords = wordsInSources(onDemandPages.map((p) => path.resolve(fileURLToPath(root), p.entrypoint)));
         if (onDemandPages.length) {
-          logger.warn(`Skipped: these pages render on request and would keep the original class names: ${onDemandPages.join(', ')}`);
-          return;
+          logger.info(`Keeping the classes of pages rendered on request: ${onDemandPages.map((p) => p.pattern).join(', ')}`);
         }
 
         const clientDir = fileURLToPath(dir);
@@ -151,7 +171,7 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
           return name;
         };
         const candidates = [...used.entries()]
-          .filter(([cls]) => styled.has(cls) && !scriptWords.has(cls) && (!inSource || inSource.has(cls)))
+          .filter(([cls]) => styled.has(cls) && !scriptWords.has(cls) && !onDemandWords.has(cls) && (!inSource || inSource.has(cls)))
           .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
         for (const [cls] of candidates) addClass(ctx, cls, 'build');
         const map = ctx.classMap;

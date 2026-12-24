@@ -11,16 +11,14 @@
 import type { HTMLTag, Polymorphic } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
-export const headingVariants = cva('', {
+export const headingVariants = cva('kop', {
   variants: {
     size: {
-      display: 'text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]',
-      '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight',
-      xl: 'text-3xl sm:text-4xl font-extrabold tracking-tight',
-      lg: 'text-2xl sm:text-3xl font-extrabold tracking-tight',
-      md: 'text-xl font-bold',
-      sm: 'text-lg font-bold leading-snug',
-      xs: 'text-base font-bold',
+      display: 'text-[clamp(2.5rem,1.6rem+4.2vw,4.75rem)] leading-[0.98]',
+      xl: 'text-[clamp(2.125rem,1.5rem+2.8vw,3.75rem)] leading-[1.02]',
+      lg: 'text-[clamp(1.75rem,1.4rem+1.6vw,2.5rem)] leading-[1.08]',
+      md: 'text-2xl leading-tight',
+      sm: 'text-xl leading-snug',
     },
     tone: {
       default: 'text-neutral-900',

@@ -1,16 +1,16 @@
 ---
 /**
  * Atom: centers content horizontally with the standard page gutters.
- * Widths: prose (max-w-3xl) · wide (max-w-5xl) · page (max-w-7xl, the default)
+ * Widths: prose (max-w-3xl) · wide (max-w-5xl) · page (max-w-[86rem], the default)
  */
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
-export const containerVariants = cva('mx-auto px-4 sm:px-6 lg:px-8', {
+export const containerVariants = cva('mx-auto w-full px-4 sm:px-8 lg:px-10', {
   variants: {
     width: {
       prose: 'max-w-3xl',
       wide: 'max-w-5xl',
-      page: 'max-w-7xl',
+      page: 'max-w-[86rem]',
     },
   },
   defaultVariants: { width: 'page' },

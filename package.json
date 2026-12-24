@@ -11,6 +11,7 @@
     "check": "astro check",
     "hooks:install": "git config core.hooksPath .githooks",
     "preview": "astro preview",
+    "preview:staging": "node scripts/preview-staging.mjs",
     "astro": "astro",
     "ai:prompt": "node scripts/ai-assistant.mjs",
     "ai:status": "node scripts/ai-assistant.mjs --status",
@@ -23,6 +24,7 @@
     "@astrojs/node": "^11.1.9",
     "@astrojs/react": "^7.1.1",
     "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@google/genai": "^2.31.0",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.9",
@@ -36,6 +38,7 @@
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.3",
     "tailwindcss-obfuscator": "^3.1.3"

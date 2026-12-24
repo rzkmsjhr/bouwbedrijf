@@ -2,24 +2,29 @@
 import Header from '../components/organisms/Header.astro';
 import Footer from '../components/organisms/Footer.astro';
 import AiAssistantBar from '../components/organisms/AiAssistantBar.astro';
+import BelBalk from '../components/organisms/BelBalk.astro';
 import Analytics from '../components/organisms/Analytics.astro';
 import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
 import { isAiCopilotEnabled } from '../lib/ai/env';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props extends Partial<SeoProps> {
   /**
    * Keystatic page slug. Scopes the AI Copilot and its undo history to this page.
-   * Leave it out on pages that aren't a `pages` entry (blog, 404): the Copilot bar is hidden there.
+   * Leave it out on pages that aren't a `pages` entry (projecten, 404): the Copilot bar is hidden there.
    */
   pageSlug?: string;
+  /** Zonder kop, voet en belbalk: voor het beheerscherm. */
+  kaal?: boolean;
 }
 
 const {
-  title = 'Standard Agency Framework | Astro + Keystatic',
-  description = 'Production-ready agency standardization framework built with Astro, Keystatic CMS, Tailwind CSS, and Gemini AI Copilot.',
+  title = 'Bouwbedrijf A.W. Verberg',
+  description,
   pageSlug,
-  language = 'en',
+  language = 'nl',
+  kaal = false,
   ...seo
 } = Astro.props;
 
@@ -27,31 +32,33 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
 ---
 
 <!doctype html>
-<html lang={language} class="scroll-smooth">
+<html lang={language}>
   <head>
     <meta charset="UTF-8" />
     <Analytics />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="generator" content={Astro.generator} />
     <SeoHead title={title} description={description} language={language} {...seo} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <slot name="head" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
   </head>
   <body class="min-h-screen flex flex-col">
-    <Header />
-    <main class="flex-grow">
+    {!kaal && (
+      <a href="#inhoud" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-5 focus:py-3 focus:text-lg focus:font-semibold">
+        Naar de inhoud
+      </a>
+    )}
+    {!kaal && <Header />}
+    <main id="inhoud" tabindex="-1" class="flex-grow outline-none">
       <slot />
     </main>
-    <Footer />
+    {!kaal && <Footer />}
+    {!kaal && <BelBalk />}
     {showAi && <AiAssistantBar pageSlug={pageSlug} />}
   </body>
 </html>

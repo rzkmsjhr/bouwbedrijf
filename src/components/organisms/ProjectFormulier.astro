@@ -1,0 +1,291 @@
+---
+/**
+ * Organism: een project toevoegen of wijzigen. Gemaakt voor de telefoon: foto's eerst, meerdere
+ * tegelijk, verkleind op het toestel. Dezelfde velden als de collectie in src/lib/cms/projecten-schema.ts.
+ */
+import Button from '../atoms/Button.astro';
+import Text from '../atoms/Text.astro';
+import Veld from '../molecules/Veld.astro';
+import { fotoUrl } from '../../lib/fotos';
+import type { Project } from '../../lib/projecten';
+import { MOMENTEN, SOORTEN } from '../../lib/cms/projecten-schema';
+
+interface Props {
+  project?: Project;
+}
+const { project } = Astro.props;
+const vandaag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
+const fotos = project?.fotos.map((f) => ({ pad: f.pad, moment: f.moment, url: `/beheer${fotoUrl(f, 640)}` })) ?? [];
+---
+
+<form data-project={project?.slug ?? ''} data-fotos={JSON.stringify(fotos)} novalidate class="mt-8 space-y-9">
+  <div>
+    <h2 class="text-lg font-semibold text-neutral-900" id="fotos-kop" tabindex="-1">Foto's</h2>
+    <p class="mt-1 text-base text-neutral-600">
+      De eerste foto staat voorop. Zet Voor en Na bij twee foto's, dan staan ze op de homepage naast elkaar.
+    </p>
+    <ul data-lijst class="mt-4 space-y-4 empty:mt-0"></ul>
+    <label
+      for="kies"
+      class="mt-4 flex min-h-20 w-full items-center justify-center border-2 border-dashed border-neutral-500 px-4 text-center text-lg font-semibold text-neutral-900 hover:border-neutral-900 hover:bg-neutral-100 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-neutral-900"
+    >
+      <span data-kies-tekst>Foto's kiezen of maken</span>
+      <input id="kies" type="file" accept="image/*" multiple class="sr-only" aria-describedby="fotos-fout" />
+    </label>
+    <p id="fotos-fout" hidden class="mt-1.5 text-base font-medium text-danger-700">Kies minstens één foto.</p>
+    <p data-stand role="status" class="sr-only"></p>
+  </div>
+
+  <Veld label="Titel" naam="titel" uitleg="Bijvoorbeeld: Dakkapel aan de voorkant" fout="Vul een titel in.">
+    <input id="titel" name="titel" type="text" required maxlength="80" value={project?.titel} aria-describedby="titel-uitleg titel-fout" class="invoer" />
+  </Veld>
+
+  <Veld label="Soort werk" naam="soort" fout="Kies een soort werk.">
+    <select id="soort" name="soort" required aria-describedby="soort-fout" class="invoer">
+      {!project && <option value="">Kies een soort werk</option>}
+      {SOORTEN.map((s) => <option value={s.value} selected={project?.soort === s.value}>{s.label}</option>)}
+    </select>
+  </Veld>
+
+  <Veld label="Plaats (mag leeg blijven)" naam="plaats" uitleg="Alleen de plaatsnaam, geen adres van de klant.">
+    <input id="plaats" name="plaats" type="text" maxlength="60" value={project?.plaats} aria-describedby="plaats-uitleg" class="invoer" />
+  </Veld>
+
+  <Veld label="Korte omschrijving (mag leeg blijven)" naam="omschrijving" uitleg="Wat hebt u gedaan? Een of twee zinnen is genoeg.">
+    <textarea id="omschrijving" name="omschrijving" rows="4" maxlength="1000" aria-describedby="omschrijving-uitleg" class="invoer">{project?.omschrijving}</textarea>
+  </Veld>
+
+  <Veld label="Datum" naam="datum" uitleg="Alleen voor de volgorde: het nieuwste project staat vooraan. De datum staat niet op de site." fout="Kies een datum.">
+    <input id="datum" name="datum" type="date" required value={project?.datum ?? vandaag} aria-describedby="datum-uitleg datum-fout" class="invoer max-w-60" />
+  </Veld>
+
+  <div class="sticky bottom-0 z-10 -mx-4 border-t border-neutral-200 bg-white px-4 py-3 sm:mx-0 sm:px-0">
+    <p data-fout role="alert" class="pb-2 text-base font-medium text-danger-700 empty:hidden"></p>
+    <Button type="submit" block data-opslaan>{project ? 'Wijzigingen opslaan' : 'Op de site zetten'}</Button>
+  </div>
+
+  {project && (
+    <div class="border-t border-neutral-300 pt-6">
+      <button type="button" data-verwijder class="min-h-11 text-lg font-semibold text-danger-700 underline underline-offset-4 hover:text-danger-800">
+        Project verwijderen
+      </button>
+    </div>
+  )}
+</form>
+
+{project && (
+  <dialog data-dialoog aria-labelledby="weg-kop" class="m-auto w-[min(26rem,calc(100vw-2rem))] bg-white p-6 backdrop:bg-neutral-950/60">
+    <p id="weg-kop" class="kop text-2xl text-neutral-900">Dit project verwijderen?</p>
+    <Text class="mt-3">“{project.titel}” en alle foto's gaan van de site. U kunt dit niet terugdraaien.</Text>
+    <p data-weg-fout role="alert" class="mt-3 text-base font-medium text-danger-700 empty:hidden"></p>
+    <div class="mt-6 flex flex-col gap-3">
+      <Button variant="secondary" size="sm" block data-niet autofocus>Nee, laat staan</Button>
+      <Button variant="dark" size="sm" block data-wel>Ja, verwijder het project</Button>
+    </div>
+  </dialog>
+)}
+
+<template id="foto-regel">
+  <li class="flex gap-4 border border-neutral-300 p-3">
+    <div class="relative size-28 shrink-0 bg-neutral-200 sm:size-36">
+      <img alt="" width="144" height="144" class="size-full object-cover" />
+      <span data-laden class="absolute inset-0 flex items-center justify-center bg-white/85 p-1 text-center text-base font-semibold text-neutral-900">Bezig…</span>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p data-plek class="text-base font-semibold text-neutral-900"></p>
+      <label class="mt-1 block text-base text-neutral-700">
+        <span>Wanneer gemaakt?</span>
+        <select data-moment class="invoer mt-1">
+          {MOMENTEN.map((m) => <option value={m.value}>{m.label}</option>)}
+        </select>
+      </label>
+      <p data-foto-fout role="alert" class="mt-1 text-base font-medium text-danger-700 empty:hidden"></p>
+      <div class="mt-1 flex flex-wrap gap-x-5">
+        <button type="button" data-opnieuw hidden class="min-h-11 text-base font-semibold text-neutral-900 underline underline-offset-4">Opnieuw proberen</button>
+        <button type="button" data-voorop class="min-h-11 text-base font-semibold text-neutral-900 underline underline-offset-4">Voorop zetten</button>
+        <button type="button" data-haalweg class="min-h-11 text-base font-semibold text-neutral-900 underline underline-offset-4">Weghalen</button>
+      </div>
+    </div>
+  </li>
+</template>
+
+<script>
+  import { verklein, verstuur } from '../../lib/beheer/client';
+
+  interface FotoRegel {
+    pad?: string;
+    id?: string;
+    bestand?: File;
+    url?: string;
+    moment: string;
+    fout?: string;
+    el: HTMLElement;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-project]')!;
+  const lijst = form.querySelector<HTMLElement>('[data-lijst]')!;
+  const sjabloon = document.getElementById('foto-regel') as HTMLTemplateElement;
+  const kies = form.querySelector<HTMLInputElement>('#kies')!;
+  const kiesTekst = form.querySelector<HTMLElement>('[data-kies-tekst]')!;
+  const opslaan = form.querySelector<HTMLButtonElement>('[data-opslaan]')!;
+  const opslaanTekst = opslaan.textContent!;
+  const foutRegel = form.querySelector<HTMLElement>('[data-fout]')!;
+  const stand = form.querySelector<HTMLElement>('[data-stand]')!;
+  const slug = form.dataset.project || undefined;
+  let fotos: FotoRegel[] = [];
+  let gewijzigd = false;
+  let bezig: Promise<void> = Promise.resolve();
+
+  const klaar = (f: FotoRegel) => !!(f.pad || f.id);
+
+  function toon() {
+    lijst.replaceChildren(...fotos.map((f) => f.el));
+    fotos.forEach((f, i) => {
+      const deel = <T extends HTMLElement>(s: string) => f.el.querySelector<T>(s)!;
+      deel('[data-plek]').textContent = i === 0 ? 'Foto 1, staat voorop' : `Foto ${i + 1}`;
+      deel('[data-voorop]').hidden = i === 0;
+      deel('[data-laden]').hidden = klaar(f) || !!f.fout;
+      deel('[data-opnieuw]').hidden = !f.fout || !f.bestand;
+      deel('[data-foto-fout]').textContent = f.fout ?? '';
+      if (f.url) deel<HTMLImageElement>('img').src = f.url;
+    });
+    kiesTekst.textContent = fotos.length ? "Meer foto's toevoegen" : "Foto's kiezen of maken";
+    if (fotos.length) document.getElementById('fotos-fout')!.hidden = true;
+  }
+
+  function voegToe(gegevens: Omit<FotoRegel, 'el'>): FotoRegel {
+    const el = (sjabloon.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+    const f: FotoRegel = { ...gegevens, el };
+    const moment = el.querySelector<HTMLSelectElement>('[data-moment]')!;
+    moment.value = f.moment;
+    moment.addEventListener('change', () => {
+      f.moment = moment.value;
+      gewijzigd = true;
+    });
+    el.querySelector('[data-voorop]')!.addEventListener('click', () => {
+      fotos = [f, ...fotos.filter((x) => x !== f)];
+      gewijzigd = true;
+      toon();
+      moment.focus();
+      stand.textContent = 'De foto staat nu voorop.';
+    });
+    el.querySelector('[data-haalweg]')!.addEventListener('click', () => {
+      fotos = fotos.filter((x) => x !== f);
+      gewijzigd = true;
+      toon();
+      document.getElementById('fotos-kop')!.focus({ preventScroll: true });
+      stand.textContent = 'De foto is weggehaald.';
+    });
+    el.querySelector('[data-opnieuw]')!.addEventListener('click', () => {
+      f.fout = undefined;
+      toon();
+      zetInRij(f);
+    });
+    fotos.push(f);
+    return f;
+  }
+
+  /** Eén foto tegelijk: een telefoon houdt geen tien grote foto's in het geheugen. */
+  function zetInRij(f: FotoRegel) {
+    bezig = bezig.then(async () => {
+      if (!fotos.includes(f) || !f.bestand) return;
+      try {
+        const klein = await verklein(f.bestand);
+        f.url = klein.url;
+        toon();
+        f.id = (await verstuur<{ id: string }>('foto', { data: klein.data })).id;
+      } catch (err) {
+        f.fout = (err as Error).message;
+      }
+      toon();
+    });
+  }
+
+  for (const f of JSON.parse(form.dataset.fotos!)) voegToe(f);
+  toon();
+
+  kies.addEventListener('change', () => {
+    const nieuw = [...(kies.files ?? [])].slice(0, 30 - fotos.length).map((bestand) => voegToe({ bestand, moment: 'geen' }));
+    kies.value = '';
+    if (!nieuw.length) return;
+    gewijzigd = true;
+    toon();
+    nieuw.forEach(zetInRij);
+  });
+
+  const velden = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+  const controleer = (veld: HTMLInputElement | HTMLSelectElement) => {
+    const goed = veld.validity.valid && veld.value.trim() !== '';
+    veld.setAttribute('aria-invalid', String(!goed));
+    document.getElementById(`${veld.id}-fout`)!.hidden = goed;
+    return goed;
+  };
+  form.addEventListener('input', (e) => {
+    gewijzigd = true;
+    const veld = e.target as HTMLInputElement;
+    if (veld.getAttribute('aria-invalid') === 'true') controleer(veld);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    foutRegel.textContent = '';
+    const fouten = velden.filter((v) => !controleer(v));
+    if (!fotos.length) {
+      document.getElementById('fotos-fout')!.hidden = false;
+      kies.focus();
+      return;
+    }
+    if (fouten[0]) return fouten[0].focus();
+
+    opslaan.disabled = true;
+    opslaan.textContent = fotos.every(klaar) ? 'Bezig met opslaan…' : "Even wachten op de foto's…";
+    await bezig;
+    if (!fotos.every(klaar)) {
+      foutRegel.textContent = 'Niet alle foto\'s zijn gelukt. Probeer ze opnieuw of haal ze weg.';
+      opslaan.disabled = false;
+      opslaan.textContent = opslaanTekst;
+      return;
+    }
+    opslaan.textContent = 'Bezig met opslaan…';
+    const v = (naam: string) => String(new FormData(form).get(naam) ?? '').trim();
+    try {
+      const { slug: nieuweSlug } = await verstuur<{ slug: string }>('project-opslaan', {
+        slug,
+        titel: v('titel'),
+        soort: v('soort'),
+        plaats: v('plaats'),
+        datum: v('datum'),
+        omschrijving: v('omschrijving'),
+        fotos: fotos.map((f) => (f.pad ? { pad: f.pad, moment: f.moment } : { id: f.id, moment: f.moment })),
+      });
+      gewijzigd = false;
+      location.href = `/beheer?opgeslagen=${nieuweSlug}`;
+    } catch (err) {
+      foutRegel.textContent = (err as Error).message;
+      opslaan.disabled = false;
+      opslaan.textContent = opslaanTekst;
+    }
+  });
+
+  addEventListener('beforeunload', (e) => {
+    if (gewijzigd) e.preventDefault();
+  });
+
+  const dialoog = document.querySelector<HTMLDialogElement>('[data-dialoog]');
+  if (dialoog) {
+    form.querySelector('[data-verwijder]')!.addEventListener('click', () => dialoog.showModal());
+    dialoog.querySelector('[data-niet]')!.addEventListener('click', () => dialoog.close());
+    const wel = dialoog.querySelector<HTMLButtonElement>('[data-wel]')!;
+    wel.addEventListener('click', async () => {
+      wel.disabled = true;
+      try {
+        await verstuur('project-verwijderen', { slug });
+        gewijzigd = false;
+        location.href = '/beheer?verwijderd';
+      } catch (err) {
+        dialoog.querySelector('[data-weg-fout]')!.textContent = (err as Error).message;
+        wel.disabled = false;
+      }
+    });
+  }
+</script>

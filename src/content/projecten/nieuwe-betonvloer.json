@@ -1,0 +1,21 @@
+{
+  "titel": "Nieuwe betonvloer",
+  "soort": "renovatie",
+  "plaats": "",
+  "datum": "2025-12-06",
+  "omschrijving": "Beton storten in een kaal gemaakte kamer. Het beton ging met de kruiwagen van de betonwagen naar binnen.",
+  "fotos": [
+    {
+      "bestand": "/fotos/projecten/nieuwe-betonvloer/foto-1.jpg",
+      "moment": "tijdens"
+    },
+    {
+      "bestand": "/fotos/projecten/nieuwe-betonvloer/foto-2.jpg",
+      "moment": "tijdens"
+    },
+    {
+      "bestand": "/fotos/projecten/nieuwe-betonvloer/foto-3.jpg",
+      "moment": "na"
+    }
+  ]
+}

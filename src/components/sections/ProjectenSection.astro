@@ -1,0 +1,151 @@
+---
+/** Projecten: alle klussen met foto, nieuwste eerst, te filteren op soort werk. */
+import Button from '../atoms/Button.astro';
+import Heading from '../atoms/Heading.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+import ProjectKaart from '../molecules/ProjectKaart.astro';
+import { getZichtbareProjecten } from '../../lib/projecten';
+import { SOORTEN } from '../../lib/cms/projecten-schema';
+
+interface Props {
+  kop: string;
+  tekst?: string;
+  aantal?: number | null;
+}
+const { kop, tekst, aantal } = Astro.props;
+const eerste = aantal ?? 8;
+const projecten = await getZichtbareProjecten();
+const soorten = SOORTEN.map((s) => ({ ...s, n: projecten.filter((p) => p.soort === s.value).length })).filter((s) => s.n > 0);
+---
+
+<Section id="projecten" tone="muted">
+  <div class="flex flex-col gap-x-16 gap-y-3 lg:flex-row lg:items-end lg:justify-between">
+    <Heading>{kop}</Heading>
+    {tekst && projecten.length > 0 && <Text class="max-w-md">{tekst}</Text>}
+  </div>
+
+  {projecten.length === 0 ? (
+    <Text size="lead" class="mt-10">Hier komen binnenkort foto's van recent werk. Bel gerust voor voorbeelden.</Text>
+  ) : (
+    <div data-wand data-eerste={eerste}>
+      {soorten.length > 1 && (
+        <div role="group" aria-label="Kies een soort werk" class="filter mt-8">
+          <button type="button" data-filter="" aria-pressed="true">Alles <span>{projecten.length}</span></button>
+          {soorten.map((s) => (
+            <button type="button" data-filter={s.value} aria-pressed="false">{s.label} <span>{s.n}</span></button>
+          ))}
+        </div>
+      )}
+      <p class="sr-only" role="status" data-stand></p>
+      <ul class="wand mt-7">
+        {projecten.map((project, i) => <ProjectKaart project={project} extra={i >= eerste} />)}
+      </ul>
+      {projecten.length > eerste && (
+        <Button variant="secondary" class="mt-10 max-sm:w-full" data-meer>Toon alle {projecten.length} projecten</Button>
+      )}
+      <noscript><style is:inline>[data-extra]{display:block!important}[data-meer],[data-wand]>[role=group]{display:none!important}</style></noscript>
+    </div>
+  )}
+</Section>
+
+<style>
+  .wand {
+    --rij: 9.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem 0.75rem;
+  }
+  /* Vult de laatste rij op, zodat een los project niet over de hele breedte wordt uitgerekt. */
+  .wand::after {
+    content: '';
+    flex: 0.001 1 0;
+  }
+  @media (min-width: 640px) {
+    .wand {
+      --rij: 15rem;
+      gap: 2.5rem 1.25rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .wand {
+      --rij: 20rem;
+    }
+  }
+  [data-wand]:not([data-open]) :global([data-extra]),
+  .wand :global([data-verborgen]) {
+    display: none;
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .filter button {
+    min-height: 2.75rem;
+    border-bottom: 4px solid transparent;
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--color-neutral-600);
+  }
+  .filter button:hover {
+    color: var(--color-neutral-900);
+    border-color: var(--color-neutral-300);
+  }
+  .filter button[aria-pressed='true'] {
+    font-weight: 700;
+    color: var(--color-neutral-900);
+    border-color: var(--color-brand-300);
+  }
+  .filter span {
+    margin-left: 0.15rem;
+    font-weight: 500;
+    color: var(--color-neutral-600);
+  }
+</style>
+
+<script>
+  const wand = document.querySelector<HTMLElement>('[data-wand]');
+  if (wand) {
+    const knoppen = [...wand.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const kaarten = [...wand.querySelectorAll<HTMLElement>('[data-kaart]')];
+    const meer = wand.querySelector<HTMLElement>('[data-meer]');
+    const stand = wand.querySelector<HTMLElement>('[data-stand]');
+    const rustig = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const kies = (soort: string, vloeiend = true) => {
+      for (const k of knoppen) k.setAttribute('aria-pressed', String(k.dataset.filter === soort));
+      const werk = () => {
+        let n = 0;
+        for (const kaart of kaarten) {
+          const past = !soort || kaart.dataset.soort === soort;
+          kaart.toggleAttribute('data-verborgen', !past);
+          if (past) n++;
+        }
+        // Een gekozen soort toont altijd alles; bij "Alles" bepaalt de knop onderaan hoeveel er staan.
+        wand.toggleAttribute('data-open', !!soort || wand.hasAttribute('data-alles'));
+        if (meer) meer.hidden = !!soort || wand.hasAttribute('data-alles');
+        if (stand) stand.textContent = n === 1 ? '1 project' : `${n} projecten`;
+      };
+      if (vloeiend && document.startViewTransition && !rustig.matches) {
+        // Snel achter elkaar kiezen slaat de vorige overgang over. Dat is geen fout.
+        document.startViewTransition(werk).ready.catch(() => {});
+      } else werk();
+    };
+
+    for (const k of knoppen) k.addEventListener('click', () => kies(k.dataset.filter ?? ''));
+    meer?.addEventListener('click', () => {
+      wand.setAttribute('data-alles', '');
+      const eersteNieuwe = kaarten.find((k) => k.hasAttribute('data-extra'))?.querySelector('a');
+      wand.toggleAttribute('data-open', true);
+      meer.hidden = true;
+      eersteNieuwe?.focus({ preventScroll: true });
+    });
+    // Links bij de diensten ("Bekijk 4 badkamers") zetten het filter alvast goed.
+    // Zonder overgang: de pagina scrolt op dat moment, en de wand staat nog buiten beeld.
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest<HTMLElement>('[data-kies-soort]');
+      if (link) kies(link.dataset.kiesSoort ?? '', false);
+    });
+  }
+</script>

@@ -1,0 +1,72 @@
+---
+/**
+ * Molecule: één project in de fotowand. Heeft een project een foto voor én na, dan staan die naast
+ * elkaar en wordt de kaart vanzelf breder. --a is de verhouding (breedte gedeeld door hoogte).
+ */
+import Foto from '../atoms/Foto.astro';
+import { kaartFotos, type Project } from '../../lib/projecten';
+
+interface Props {
+  project: Project;
+  extra?: boolean;
+}
+const { project, extra = false } = Astro.props;
+
+// Heel smalle of brede telefoonfoto's worden iets bijgesneden, zodat elke rij rustig blijft.
+const verhouding = (f: { breedte: number; hoogte: number }, max: number) => Math.min(max, Math.max(0.72, f.breedte / f.hoogte));
+const fotos = kaartFotos(project).map((f, _, alle) => ({ f, a: verhouding(f, alle.length > 1 ? 1.1 : 1.6) }));
+const totaal = fotos.reduce((som, { a }) => som + a, 0);
+const paar = fotos.length > 1;
+---
+
+<li data-kaart data-soort={project.soort} data-extra={extra ? '' : undefined} data-paar={paar ? '' : undefined} class="kaart" style={`--a:${totaal.toFixed(3)}`}>
+  <a href={project.url} class="group block">
+    <span class="fotos">
+      {fotos.map(({ f, a }) => (
+        <span class="foto" style={`flex:${(a * 10).toFixed(2)} 1 0`}>
+          <Foto foto={f} alt={f.alt} sizes={paar ? '(min-width: 768px) 25vw, 50vw' : '(min-width: 768px) 30vw, 50vw'} class="h-full w-full" />
+          {paar && <span class="label" aria-hidden="true">{f.moment === 'voor' ? 'Voor' : 'Na'}</span>}
+        </span>
+      ))}
+    </span>
+    <span class="kop mt-3 block text-xl leading-snug text-neutral-900 decoration-brand-400 decoration-3 underline-offset-4 group-hover:underline">{project.titel}</span>
+    <span class="mt-0.5 block text-base text-neutral-600">{[project.soortLabel, project.plaats].filter(Boolean).join(', ')}</span>
+  </a>
+</li>
+
+<style>
+  /* Fotowand: elke rij vult de breedte en de foto's in een rij zijn even hoog, hoeveel het er ook zijn. */
+  .kaart {
+    flex: calc(var(--a)) 1 calc(var(--a) * var(--rij));
+    min-width: 0;
+    max-width: calc(var(--a) * var(--rij) * 1.75);
+  }
+  .fotos {
+    display: flex;
+    gap: 3px;
+    aspect-ratio: var(--a);
+  }
+  .foto {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .foto :global(img) {
+    transition: scale 0.4s ease-out;
+  }
+  .label {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    background: var(--color-white);
+    padding: 0.2rem 0.7rem 0 0.1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    a:hover .foto :global(img) {
+      scale: 1.03;
+    }
+  }
+</style>

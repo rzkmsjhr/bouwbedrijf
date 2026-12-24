@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
 @plugin "@tailwindcss/typography";
 
 /*
@@ -14,31 +15,31 @@
   --color-white: #fff;
   --color-black: #000;
 
-  /* Neutral: text, surfaces, borders (default: Tailwind slate) */
-  --color-neutral-50: oklch(98.4% 0.003 247.858);
-  --color-neutral-100: oklch(96.8% 0.007 247.896);
-  --color-neutral-200: oklch(92.9% 0.013 255.508);
-  --color-neutral-300: oklch(86.9% 0.022 252.894);
-  --color-neutral-400: oklch(70.4% 0.04 256.788);
-  --color-neutral-500: oklch(55.4% 0.046 257.417);
-  --color-neutral-600: oklch(44.6% 0.043 257.281);
-  --color-neutral-700: oklch(37.2% 0.044 257.287);
-  --color-neutral-800: oklch(27.9% 0.041 260.031);
-  --color-neutral-900: oklch(20.8% 0.042 265.755);
-  --color-neutral-950: oklch(12.9% 0.042 264.695);
+  /* Neutral: the dark grey of the logo letters (#393939) is 800 */
+  --color-neutral-50: #f7f7f5;
+  --color-neutral-100: #eeeeeb;
+  --color-neutral-200: #dededa;
+  --color-neutral-300: #c4c4bf;
+  --color-neutral-400: #a3a39e;
+  --color-neutral-500: #6c6c68;
+  --color-neutral-600: #575753;
+  --color-neutral-700: #454543;
+  --color-neutral-800: #393939;
+  --color-neutral-900: #2b2b2a;
+  --color-neutral-950: #1a1a19;
 
-  /* Brand: accents, highlights, featured states (default: Tailwind indigo) */
-  --color-brand-50: oklch(96.2% 0.018 272.314);
-  --color-brand-100: oklch(93% 0.034 272.788);
-  --color-brand-200: oklch(87% 0.065 274.039);
-  --color-brand-300: oklch(78.5% 0.115 274.713);
-  --color-brand-400: oklch(67.3% 0.182 276.935);
-  --color-brand-500: oklch(58.5% 0.233 277.117);
-  --color-brand-600: oklch(51.1% 0.262 276.966);
-  --color-brand-700: oklch(45.7% 0.24 277.023);
-  --color-brand-800: oklch(39.8% 0.195 277.366);
-  --color-brand-900: oklch(35.9% 0.144 278.697);
-  --color-brand-950: oklch(25.7% 0.09 281.288);
+  /* Brand: the gold of the logo line (#f4d263) is 300. Gold text on light needs 700 or darker. */
+  --color-brand-50: #fdf8e6;
+  --color-brand-100: #faedc0;
+  --color-brand-200: #f7e195;
+  --color-brand-300: #f4d263;
+  --color-brand-400: #e9be3c;
+  --color-brand-500: #c99a1c;
+  --color-brand-600: #a1760c;
+  --color-brand-700: #7d5a06;
+  --color-brand-800: #5e4406;
+  --color-brand-900: #453208;
+  --color-brand-950: #2a1e05;
 
   /* Status colors */
   --color-success-50: oklch(97.9% 0.021 166.113);
@@ -76,25 +77,76 @@
   --color-danger-950: oklch(27.1% 0.105 12.094);
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* One family, two voices: the width axis gives headings the narrow, heavy letters of the logo. */
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   :root {
     color-scheme: light;
+    /* Height of the sticky header, so anchors don't end up under it */
+    scroll-padding-top: 4.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    @apply font-sans antialiased text-neutral-800 bg-white selection:bg-neutral-900 selection:text-white;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply font-sans antialiased text-neutral-800 bg-white selection:bg-brand-300 selection:text-neutral-900;
+    overflow-x: clip;
+  }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [type='checkbox'],
+  [type='radio'],
+  [type='file'] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Dark ring with a white one around it: visible on white, gold and dark grey. */
+  :focus-visible {
+    outline: 3px solid var(--color-neutral-900);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px var(--color-white);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
+/* Headings: narrow and heavy, like "A.W. VERBERG" on the van. */
+@utility kop {
+  font-stretch: 80%;
+  font-weight: 780;
+  letter-spacing: -0.012em;
+  word-spacing: 0.05em;
+  text-wrap: balance;
+}
+
 /*
- * Long-form CMS text (blog posts): @tailwindcss/typography's `prose`, plus
+ * Long-form CMS text: @tailwindcss/typography's `prose`, plus
  * `prose-tokens`, which points its colors at our tokens instead of the plugin's
- * built-in grey, so re-theming neutral/brand above re-themes posts too.
+ * built-in grey, so re-theming neutral/brand above re-themes it too.
  * Use through the Prose atom: <Prose html={html} />.
  */
 @utility prose-tokens {
@@ -135,4 +187,23 @@
   --tw-prose-invert-pre-bg: color-mix(in oklab, var(--color-black) 50%, transparent);
   --tw-prose-invert-th-borders: var(--color-neutral-600);
   --tw-prose-invert-td-borders: var(--color-neutral-700);
+}
+
+/* Form controls. 16px or larger, so iOS doesn't zoom in on focus. */
+@utility invoer {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  border: 2px solid var(--color-neutral-500);
+  border-radius: 0;
+  background: var(--color-white);
+  font-size: 1.125rem;
+  color: var(--color-neutral-900);
+  &:hover {
+    border-color: var(--color-neutral-800);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger-700);
+  }
 }

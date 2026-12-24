@@ -1,0 +1,126 @@
+---
+/**
+ * Offerte en contact. Het formulier zet een e-mail klaar in het eigen mailprogramma van de bezoeker:
+ * er gaat niets via onze server en er is geen maildienst nodig. Foto's kan de bezoeker daar zelf bij doen.
+ */
+import Button from '../atoms/Button.astro';
+import Heading from '../atoms/Heading.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+import Veld from '../molecules/Veld.astro';
+import { getContact } from '../../lib/contact';
+import { SOORTEN } from '../../lib/cms/projecten-schema';
+
+interface Props {
+  kop: string;
+  tekst?: string;
+}
+const { kop, tekst } = Astro.props;
+const contact = await getContact();
+---
+
+<Section id="offerte" tone="goud">
+  <div class="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+    <div>
+      <Heading>{kop}</Heading>
+      {tekst && <Text size="lead" class="mt-4 max-w-md text-neutral-800">{tekst}</Text>}
+      <a href={contact.telLink} class="kop mt-10 block w-fit py-2 text-[clamp(2.75rem,2rem+4vw,5rem)] leading-none text-neutral-900 decoration-4 underline-offset-8 hover:underline">
+        {contact.telefoon}
+      </a>
+      <a href={`mailto:${contact.email}`} class="mt-3 inline-flex min-h-11 max-w-full items-center text-lg font-semibold break-all text-neutral-900 underline decoration-2 underline-offset-4 hover:decoration-4">
+        {contact.email}
+      </a>
+      {contact.whatsappLink && (
+        <div class="mt-4"><Button href={contact.whatsappLink} variant="secondary" size="sm">Stuur een WhatsApp</Button></div>
+      )}
+      <p class="mt-3 text-lg text-neutral-800">{contact.naam}, {contact.plaats}</p>
+    </div>
+
+    <form data-offerte data-email={contact.email} novalidate class="grid gap-5 bg-white p-5 sm:grid-cols-2 sm:p-8">
+      <Veld label="Waar gaat het om?" naam="soort" class="sm:col-span-2">
+        <select id="soort" name="soort" class="invoer">
+          <option value="">Kies een soort werk</option>
+          {SOORTEN.map((s) => <option>{s.label}</option>)}
+          <option>Iets anders</option>
+        </select>
+      </Veld>
+      <Veld label="Wat wilt u laten doen?" naam="omschrijving" fout="Schrijf kort op wat u wilt laten doen." class="sm:col-span-2">
+        <textarea id="omschrijving" name="omschrijving" rows="4" required aria-describedby="omschrijving-fout" class="invoer"></textarea>
+      </Veld>
+      <Veld label="Uw naam" naam="naam" fout="Vul uw naam in.">
+        <input id="naam" name="naam" type="text" autocomplete="name" required aria-describedby="naam-fout" class="invoer" />
+      </Veld>
+      <Veld label="Uw telefoonnummer" naam="telefoon" fout="Vul een nummer in waarop u te bereiken bent.">
+        <input id="telefoon" name="telefoon" type="tel" autocomplete="tel" required pattern={String.raw`[0-9+\(\) \-]{8,}`} aria-describedby="telefoon-fout" class="invoer" />
+      </Veld>
+      <Veld label="Plaats" naam="plaats" class="sm:col-span-2">
+        <input id="plaats" name="plaats" type="text" autocomplete="address-level2" class="invoer" />
+      </Veld>
+      <div class="sm:col-span-2">
+        <Button type="submit" variant="dark" block>Maak mijn e-mail klaar</Button>
+        <p class="mt-3 text-base text-neutral-600">Uw e-mail opent met deze gegevens ingevuld. Foto's kunt u daar zelf bij doen.</p>
+        <div data-klaar role="status" class="mt-4 text-base text-neutral-900 empty:mt-0"></div>
+        <button type="button" data-kopieer hidden class="mt-2 min-h-11 text-lg font-semibold text-neutral-900 underline decoration-brand-400 decoration-2 underline-offset-4">
+          Kopieer de tekst
+        </button>
+      </div>
+    </form>
+  </div>
+</Section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-offerte]');
+  if (form) {
+    const klaar = form.querySelector<HTMLElement>('[data-klaar]')!;
+    const kopieer = form.querySelector<HTMLButtonElement>('[data-kopieer]')!;
+    const velden = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+    let bericht = '';
+
+    const controleer = (veld: HTMLInputElement | HTMLTextAreaElement) => {
+      const goed = veld.validity.valid && veld.value.trim() !== '';
+      veld.setAttribute('aria-invalid', String(!goed));
+      document.getElementById(`${veld.id}-fout`)!.hidden = goed;
+      return goed;
+    };
+    for (const veld of velden) {
+      // Pas melden nadat iemand het veld heeft gebruikt, en meteen weghalen als het klopt.
+      veld.addEventListener('blur', () => veld.value && controleer(veld));
+      veld.addEventListener('input', () => veld.getAttribute('aria-invalid') === 'true' && controleer(veld));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fout = velden.filter((v) => !controleer(v));
+      if (fout[0]) {
+        fout[0].focus();
+        return;
+      }
+      const v = (naam: string) => String(new FormData(form).get(naam) ?? '').trim();
+      bericht = [
+        v('omschrijving'),
+        '',
+        v('soort') && `Soort werk: ${v('soort')}`,
+        v('plaats') && `Plaats: ${v('plaats')}`,
+        `Naam: ${v('naam')}`,
+        `Telefoon: ${v('telefoon')}`,
+      ]
+        .filter((r, i) => i < 2 || r)
+        .join('\r\n');
+      const onderwerp = ['Offerteaanvraag', v('soort'), v('plaats')].filter(Boolean).join(', ');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(bericht)}`;
+      klaar.textContent = `Uw e-mail staat klaar om te versturen. Opent er niets? Kopieer de tekst en mail die naar ${form.dataset.email}.`;
+      kopieer.hidden = false;
+      kopieer.textContent = 'Kopieer de tekst';
+    });
+
+    kopieer.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(bericht);
+        kopieer.textContent = 'Tekst gekopieerd';
+      } catch {
+        klaar.textContent = bericht;
+        klaar.style.whiteSpace = 'pre-line';
+      }
+    });
+  }
+</script>

@@ -1,77 +1,38 @@
 ---
-import { getNavigation, getSiteSettings } from '../../lib/keystatic';
-import { isAiCopilotEnabled } from '../../lib/ai/env';
-import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
+/** Organism: voet van de site. Het logo op volle grootte, met de daklijn over de hele breedte. */
+import { getContact, getMenu } from '../../lib/contact';
+import { getReviews, getSiteSettings } from '../../lib/keystatic';
 import Container from '../atoms/Container.astro';
-import Brand from '../molecules/Brand.astro';
+import Text from '../atoms/Text.astro';
 
-const navigation = await getNavigation();
-// CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
-const showCmsLink = isAiCopilotEnabled() && cmsMode() !== 'disabled';
-const cmsHref = cmsEntryPath();
-const siteSettings = await getSiteSettings();
-
-const agencyName = siteSettings?.agencyName || 'Standard Agency';
-const tagline = siteSettings?.tagline || 'Digital systems and bespoke product engineering.';
-const contactEmail = siteSettings?.contactEmail || 'hello@standardagency.dev';
-const location = siteSettings?.location || 'San Francisco & Remote';
-const footerNotice =
-  navigation?.footerNotice ||
-  `© ${new Date().getFullYear()} ${agencyName}. Built with Astro, Keystatic & Gemini.`;
+const [contact, menu, settings, reviews] = await Promise.all([getContact(), getMenu(), getSiteSettings(), getReviews()]);
+const link = 'inline-flex min-h-11 items-center text-lg text-white underline decoration-neutral-600 decoration-2 underline-offset-4 hover:decoration-brand-300';
 ---
 
-<footer class="bg-neutral-900 text-neutral-300 py-16 border-t border-neutral-800">
+<footer class="overflow-x-clip bg-neutral-900 pt-16 pb-28 text-white md:pb-12">
   <Container>
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-neutral-800">
-      <div class="md:col-span-6">
-        <div class="mb-4">
-          <Brand name={agencyName} size="sm" tone="inverse" />
-        </div>
-        <p class="text-sm text-neutral-400 max-w-sm leading-relaxed mb-6">
-          {tagline}
-        </p>
-        <div class="space-y-1 text-xs text-neutral-400 font-mono">
-          <p>Location: <span class="text-neutral-300">{location}</span></p>
-          <p>Inquiries: <a href={`mailto:${contactEmail}`} class="text-brand-400 hover:underline">{contactEmail}</a></p>
-        </div>
-      </div>
+    {/* De gouden lijn uit het logo loopt links en rechts door tot de rand van het scherm. */}
+    <svg viewBox="98 252 868 250" role="img" aria-label={contact.naam} class="block h-auto w-full max-w-3xl overflow-visible">
+      <image href="/logo-licht.svg" x="98" y="252" width="868" height="250" />
+      <path d="M135.5 372.5H-3000M405.5 372.5H6000" fill="none" stroke="currentColor" stroke-width="5.4" class="text-brand-300" />
+    </svg>
 
-      <nav aria-label="Footer" class="md:col-span-3">
-        <p class="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-4 font-bold">Navigation</p>
-        <ul class="space-y-2.5 text-sm">
-          <li><a href="/#services" class="hover:text-white transition-colors">Services</a></li>
-          <li><a href="/#work" class="hover:text-white transition-colors">Client Work</a></li>
-          <li><a href="/blog/" class="hover:text-white transition-colors">Blog</a></li>
-          <li><a href="/#pricing" class="hover:text-white transition-colors">Pricing & Scope</a></li>
-          <li><a href="/#contact" class="hover:text-white transition-colors">Contact</a></li>
-        </ul>
+    <div class="mt-12 flex flex-col gap-x-16 gap-y-10 md:flex-row md:items-start md:justify-between">
+      <div>
+        {settings?.tagline && <Text tone="inverse-muted" class="max-w-sm">{settings.tagline}</Text>}
+        <p class="mt-4 text-lg text-neutral-300">{contact.plaats}</p>
+      </div>
+      <nav aria-label="Voettekst" class="flex flex-wrap gap-x-7 md:max-w-md">
+        {menu.map((item) => <a href={item.href} class={link}>{item.label}</a>)}
+        {contact.facebook && <a href={contact.facebook} target="_blank" rel="noopener" class={link}>Facebook</a>}
+        {reviews?.link && <a href={reviews.link} target="_blank" rel="noopener" class={link}>Google</a>}
       </nav>
-
-      <div class="md:col-span-3">
-        <p class="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-4 font-bold">Platform Architecture</p>
-        <ul class="space-y-2 text-xs font-mono text-neutral-400">
-          <li>&bull; Astro 7 Static / SSR</li>
-          <li>&bull; Keystatic Git CMS</li>
-          <li>&bull; Tailwind CSS v4</li>
-          <li>&bull; Google Gemini 2.5 SDK</li>
-          {showCmsLink && (
-            <li class="pt-2">
-              <a href={cmsHref} class="text-success-400 hover:underline font-semibold">
-                &rarr; Open CMS Admin
-              </a>
-            </li>
-          )}
-        </ul>
-      </div>
+      <address class="flex flex-col items-start not-italic">
+        <a href={contact.telLink} class={link}>{contact.telefoon}</a>
+        <a href={`mailto:${contact.email}`} class={link}>{contact.email}</a>
+      </address>
     </div>
 
-    <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 font-mono">
-      <p>{footerNotice}</p>
-      <div class="flex items-center gap-4">
-        <span>Git-Backed CMS</span>
-        <span>&bull;</span>
-        <span>Gemini AI Copilot Ready</span>
-      </div>
-    </div>
+    <p class="mt-12 text-base text-neutral-400">© {new Date().getFullYear()} {contact.naam}</p>
   </Container>
 </footer>

@@ -1,10 +1,13 @@
 {
-  "agencyName": "Standard Agency",
-  "tagline": "Digital systems and bespoke product engineering.",
-  "contactEmail": "hello@standardagency.dev",
-  "contactPhone": "+1 (555) 234-5678",
-  "location": "San Francisco & Remote",
-  "siteDescription": "Standard Agency builds fast, Git-backed marketing sites and web platforms with Astro and Keystatic CMS.",
+  "agencyName": "Bouwbedrijf A.W. Verberg",
+  "tagline": "Grote en kleine verbouwingen, van ruwbouw tot en met de afbouw.",
+  "contactEmail": "bouwbedrijfawverberg@gmail.com",
+  "contactPhone": "06 37563683",
+  "whatsapp": false,
+  "location": "Tiel",
+  "siteDescription": "Bouwbedrijf A.W. Verberg uit Tiel: aanbouwen, renovatie, dakkapellen, badkamers, timmerwerk, dakwerk en complete verbouwingen.",
   "defaultOgImage": "",
-  "socialProfiles": []
+  "socialProfiles": [
+    "https://www.facebook.com/p/Bouwbedrijf-AWVerberg-61557660670548/"
+  ]
 }

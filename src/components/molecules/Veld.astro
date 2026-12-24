@@ -1,0 +1,20 @@
+---
+/** Molecule: label, invoerveld (slot) en foutmelding. Het veld zelf krijgt de klasse `invoer` (global.css). */
+import { cn } from '../../lib/cn';
+
+interface Props {
+  label: string;
+  naam: string;
+  uitleg?: string;
+  fout?: string;
+  class?: string;
+}
+const { label, naam, uitleg, fout, class: className } = Astro.props;
+---
+
+<div class={cn('min-w-0', className)}>
+  <label for={naam} class="mb-1.5 block text-lg font-semibold text-neutral-900">{label}</label>
+  {uitleg && <p id={`${naam}-uitleg`} class="mb-2 text-base text-neutral-600">{uitleg}</p>}
+  <slot />
+  {fout && <p id={`${naam}-fout`} hidden class="mt-1.5 text-base font-medium text-danger-700">{fout}</p>}
+</div>

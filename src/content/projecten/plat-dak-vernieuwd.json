@@ -1,0 +1,29 @@
+{
+  "titel": "Plat dak vernieuwd",
+  "soort": "dakwerk",
+  "plaats": "",
+  "datum": "2025-11-01",
+  "omschrijving": "Onder de oude dakbedekking zat verrot hout. Daarna is het dak opnieuw dicht gemaakt met nieuwe dakbedekking.",
+  "fotos": [
+    {
+      "bestand": "/fotos/projecten/plat-dak-vernieuwd/foto-1.jpg",
+      "moment": "na"
+    },
+    {
+      "bestand": "/fotos/projecten/plat-dak-vernieuwd/foto-2.jpg",
+      "moment": "voor"
+    },
+    {
+      "bestand": "/fotos/projecten/plat-dak-vernieuwd/foto-3.jpg",
+      "moment": "voor"
+    },
+    {
+      "bestand": "/fotos/projecten/plat-dak-vernieuwd/foto-4.jpg",
+      "moment": "tijdens"
+    },
+    {
+      "bestand": "/fotos/projecten/plat-dak-vernieuwd/foto-5.jpg",
+      "moment": "na"
+    }
+  ]
+}

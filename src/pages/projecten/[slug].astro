@@ -1,0 +1,86 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/atoms/Button.astro';
+import Foto from '../../components/atoms/Foto.astro';
+import Heading from '../../components/atoms/Heading.astro';
+import Section from '../../components/atoms/Section.astro';
+import Text from '../../components/atoms/Text.astro';
+import { getContact } from '../../lib/contact';
+import { DEEL_BREEDTE, fotoUrl } from '../../lib/fotos';
+import { getZichtbareProjecten } from '../../lib/projecten';
+import { MOMENTEN } from '../../lib/cms/projecten-schema';
+
+export async function getStaticPaths() {
+  return (await getZichtbareProjecten()).map((p) => ({ params: { slug: p.slug } }));
+}
+
+const projecten = await getZichtbareProjecten();
+const i = projecten.findIndex((p) => p.slug === Astro.params.slug);
+const project = projecten[i];
+if (!project) return new Response(null, { status: 404 }); // Astro toont dan src/pages/404.astro
+
+const contact = await getContact();
+const volgende = projecten.length > 1 ? projecten[(i + 1) % projecten.length] : undefined;
+const label = (m: string) => (m === 'geen' ? '' : MOMENTEN.find((x) => x.value === m)!.label);
+const verhouding = (f: { breedte: number; hoogte: number }) => (f.breedte / f.hoogte).toFixed(3);
+---
+
+<Layout
+  title={`${project.titel} | ${contact.naam}`}
+  description={project.omschrijving || `${project.soortLabel} door ${contact.naam}.`}
+  image={fotoUrl(project.fotos[0]!, DEEL_BREEDTE, 'jpg')}
+>
+  <Section spacing="md">
+    <a href="/#projecten" class="inline-flex min-h-11 items-center text-lg text-neutral-700 underline decoration-brand-400 decoration-2 underline-offset-4 hover:decoration-neutral-900">
+      Alle projecten
+    </a>
+    <div class="mt-4 grid gap-x-16 gap-y-4 lg:grid-cols-2 lg:items-end">
+      <Heading as="h1">{project.titel}</Heading>
+      <div>
+        <p class="text-lg font-semibold text-neutral-900">{[project.soortLabel, project.plaats].filter(Boolean).join(', ')}</p>
+        {project.omschrijving && <Text class="mt-1 whitespace-pre-line">{project.omschrijving}</Text>}
+      </div>
+    </div>
+
+    <ul class="fotos mt-10">
+      {project.fotos.map((foto, n) => (
+        <li style={`--a:${verhouding(foto)}`}>
+          <Foto foto={foto} alt={foto.alt} sizes="(min-width: 768px) 50vw, 100vw" prioriteit={n === 0} class="h-auto w-full" />
+          {label(foto.moment) && <p class="mt-2 text-lg font-semibold text-neutral-900">{label(foto.moment)}</p>}
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section tone="goud" spacing="md">
+    <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <Heading size="lg">Ook zoiets laten doen?</Heading>
+      <div class="flex flex-wrap gap-3">
+        <Button href="/#offerte" variant="dark">Offerte aanvragen</Button>
+        <Button href={contact.telLink} variant="secondary">Bel {contact.telefoon}</Button>
+      </div>
+    </div>
+  </Section>
+
+  {volgende && (
+    <Section spacing="md">
+      <Text>Volgend project</Text>
+      <a href={volgende.url} class="kop mt-1 inline-block py-1 text-3xl text-neutral-900 underline decoration-brand-400 decoration-3 underline-offset-4 hover:decoration-neutral-900">
+        {volgende.titel}
+      </a>
+    </Section>
+  )}
+</Layout>
+
+<style>
+  .fotos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 1.25rem;
+  }
+  .fotos li {
+    flex: var(--a) 1 calc(var(--a) * 30rem);
+    max-width: calc(var(--a) * 44rem);
+    min-width: 0;
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/atoms/Button.astro';
+import Container from '../../components/atoms/Container.astro';
+import Heading from '../../components/atoms/Heading.astro';
+import Text from '../../components/atoms/Text.astro';
+import Veld from '../../components/molecules/Veld.astro';
+import BeheerKop from '../../components/organisms/BeheerKop.astro';
+import BeheerStand from '../../components/organisms/BeheerStand.astro';
+import { haalLaatsteStand } from '../../lib/beheer/opslag';
+import { beheerModus, isIngelogd } from '../../lib/beheer/toegang';
+import { fotoUrl } from '../../lib/fotos';
+import { getProjecten } from '../../lib/projecten';
+
+export const prerender = false;
+
+if (beheerModus() === 'uit') return new Response(null, { status: 404 });
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const ingelogd = isIngelogd(Astro.cookies);
+const bereikbaar = !ingelogd || (await haalLaatsteStand());
+const projecten = ingelogd ? await getProjecten() : [];
+const opgeslagen = projecten.find((p) => p.slug === Astro.url.searchParams.get('opgeslagen'));
+const melding = opgeslagen
+  ? `“${opgeslagen.titel}” is opgeslagen.`
+  : Astro.url.searchParams.has('verwijderd')
+    ? 'Het project is verwijderd.'
+    : undefined;
+const datum = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Layout title="Beheer | Bouwbedrijf A.W. Verberg" noindex kaal>
+  {!ingelogd ? (
+    <Container width="prose" class="py-14 sm:py-24">
+      <img src="/logo.svg" alt="Bouwbedrijf A.W. Verberg" width="868" height="250" class="h-auto w-64" />
+      <Heading as="h1" size="lg" class="mt-10">Inloggen</Heading>
+      <form data-inloggen novalidate class="mt-6 max-w-sm">
+        <Veld label="Wachtwoord" naam="wachtwoord" fout="Vul het wachtwoord in.">
+          <input id="wachtwoord" name="wachtwoord" type="password" autocomplete="current-password" required aria-describedby="wachtwoord-fout" class="invoer" />
+        </Veld>
+        <Button type="submit" block class="mt-5">Inloggen</Button>
+        <Text size="sm" class="mt-4">U blijft 30 dagen ingelogd op dit toestel.</Text>
+      </form>
+    </Container>
+  ) : (
+    <Fragment>
+      <BeheerKop actief="projecten" />
+      <Container width="wide" class="py-8 sm:py-12">
+        <BeheerStand bereikbaar={bereikbaar} melding={melding}>
+          {opgeslagen && <a href={opgeslagen.url} class="font-semibold underline underline-offset-4">Bekijk het project op de site</a>}
+        </BeheerStand>
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <Heading as="h1" size="lg">Projecten</Heading>
+          <Button href="/beheer/nieuw" class="max-sm:w-full">Nieuw project</Button>
+        </div>
+
+        {projecten.length === 0 ? (
+          <Text size="lead" class="mt-8">Er staan nog geen projecten op de site. Voeg het eerste toe met een paar foto's.</Text>
+        ) : (
+          <ul class="mt-8 border-t border-neutral-300">
+            {projecten.map((p) => (
+              <li class="border-b border-neutral-300">
+                <a href={`/beheer/${p.slug}`} class="group flex items-center gap-4 py-3">
+                  {p.fotos[0] ? (
+                    <img src={`/beheer${fotoUrl(p.fotos[0], 320)}`} alt="" width={p.fotos[0].breedte} height={p.fotos[0].hoogte} loading="lazy" class="size-20 shrink-0 bg-neutral-200 object-cover" />
+                  ) : (
+                    <span class="flex size-20 shrink-0 items-center justify-center bg-neutral-100 text-sm text-neutral-600">Geen foto</span>
+                  )}
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-xl leading-snug font-semibold text-neutral-900 group-hover:underline">{p.titel}</span>
+                    <span class="mt-1 block text-base text-neutral-600">{[p.soortLabel, p.plaats, datum(p.datum)].filter(Boolean).join(', ')}</span>
+                  </span>
+                  <span class="hidden text-base font-semibold text-neutral-900 underline underline-offset-4 sm:block">Wijzigen</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Container>
+    </Fragment>
+  )}
+</Layout>
+
+<script>
+  import { verstuur } from '../../lib/beheer/client';
+  const form = document.querySelector<HTMLFormElement>('[data-inloggen]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const veld = form.elements.namedItem('wachtwoord') as HTMLInputElement;
+    const fout = document.getElementById('wachtwoord-fout')!;
+    const knop = form.querySelector('button')!;
+    const meld = (tekst: string) => {
+      fout.textContent = tekst;
+      fout.hidden = false;
+      veld.setAttribute('aria-invalid', 'true');
+      veld.focus();
+    };
+    if (!veld.value) return meld('Vul het wachtwoord in.');
+    knop.disabled = true;
+    try {
+      await verstuur('inloggen', { wachtwoord: veld.value });
+      location.reload();
+    } catch (err) {
+      knop.disabled = false;
+      meld((err as Error).message);
+    }
+  });
+</script>

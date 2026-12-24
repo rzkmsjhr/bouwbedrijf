@@ -12,6 +12,8 @@ What the starter protects against, how each layer works, and what to configure p
 | `KEYSTATIC_STORAGE_KIND` | runtime | Must be `github` (or `cloud`) for any live CMS. `local` is refused on production. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | build | Cloudflare Turnstile widget key. |
 | `TURNSTILE_SECRET_KEY` | runtime (secret) | Turnstile server verification. When unset, verification is skipped (local dev). |
+| `BEHEER_WACHTWOORD` | runtime (secret) | Password for `/beheer`. Without it `/beheer` returns 404, except on the dev server. |
+| `BEHEER_GITHUB_TOKEN` | runtime (secret) | Lets `/beheer` commit to the client repo. Fine-grained, that one repo only, `Contents: Read and write` and nothing else. The code only writes projects, their photos and `reviews.json` (`isBeheerd()` in `src/lib/beheer/inhoud.ts`). See [`BEHEER.md`](BEHEER.md#saving-to-github). |
 | `TRUST_PROXY` | runtime | `true` only behind a reverse proxy or CDN, so rate limits use `X-Forwarded-For` / `CF-Connecting-IP`. |
 | `SITE_URL` | build | Also the allowed origin for API requests (CSRF check). Must match the public URL. |
 
